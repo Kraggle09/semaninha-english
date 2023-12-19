@@ -65,10 +65,28 @@ async fn collage(Query(params): Query<Input>) -> Result<axum::response::Response
             let font = &Font::try_from_bytes(FONT).ok_or("couldn't read font.")?;
             draw_text_mut(
                 &mut image,
+                Rgba::from([0, 0, 0, 255]),
+                6,
+                6,
+                Scale::uniform(24.0),
+                font,
+                artist,
+            );
+            draw_text_mut(
+                &mut image,
                 Rgba::from([255, 255, 255, 255]),
                 5,
-                0,
+                5,
                 Scale::uniform(24.0),
+                font,
+                artist,
+            );
+            draw_text_mut(
+                &mut image,
+                Rgba::from([0, 0, 0, 255]),
+                6,
+                30,
+                Scale::uniform(16.0),
                 font,
                 name,
             );
@@ -76,10 +94,10 @@ async fn collage(Query(params): Query<Input>) -> Result<axum::response::Response
                 &mut image,
                 Rgba::from([255, 255, 255, 255]),
                 5,
-                24,
-                Scale::uniform(24.0),
+                29,
+                Scale::uniform(16.0),
                 font,
-                artist,
+                name,
             );
         }
         let (x, y) = (i as u32 / params.size as u32, i as u32 % params.size as u32);
