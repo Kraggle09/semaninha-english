@@ -1,0 +1,34 @@
+* {
+	color: #e0def4;
+	background: #191724;
+	font-family: monospace;
+	text-align: center;
+}
+input, select, pre {
+	margin: .5em;
+	border: 1px solid #ebbcba;
+	border-radius: .5em;
+	background: #1f1d2e;
+}
+input[type=submit] {
+	padding: 1em;
+}
+.block {
+	display: inline-block;
+}
+
+img {
+	max-width: 900px;
+	height: auto;
+	border-radius: 1em;
+	display: inline-block;
+}
+pre::before {
+	content: "alt-text: \A\A"
+}
+pre {
+	text-align: left;
+	display: inline-block;
+	padding: 1em;
+	vertical-align: top;
+}
