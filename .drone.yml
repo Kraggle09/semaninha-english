@@ -5,5 +5,8 @@ name: default
 steps:
 - name: test
   image: rust
+  environment:
+      API_KEY:
+        from_secret: API_KEY
   commands:
   - cargo check
