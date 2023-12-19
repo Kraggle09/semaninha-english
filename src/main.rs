@@ -2,6 +2,7 @@ use axum::{extract::Query, http::StatusCode, response::IntoResponse, routing::ge
 use base64::{engine::general_purpose, Engine as _};
 use build_html::{Html, HtmlContainer};
 use futures::future::try_join_all;
+use image::codecs::png::PngEncoder;
 use image::{io::Reader, GenericImage, RgbImage, Rgba};
 use imageproc::drawing::draw_text_mut;
 use rusttype::{Font, Scale};
@@ -105,7 +106,12 @@ async fn collage(Query(params): Query<Input>) -> Result<axum::response::Response
     }
 
     let mut buffer = Vec::new();
-    full_image.write_to(&mut Cursor::new(&mut buffer), image::ImageOutputFormat::Png)?;
+    let encoder = PngEncoder::new_with_quality(
+        Cursor::new(&mut buffer),
+        image::codecs::png::CompressionType::Best,
+        image::codecs::png::FilterType::Adaptive,
+    );
+    full_image.write_with_encoder(encoder)?;
 
     let image = format!(
         "data:image/png;base64,{}",
