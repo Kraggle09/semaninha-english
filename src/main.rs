@@ -59,13 +59,9 @@ async fn collage(Query(params): Query<Input>) -> Result<axum::response::Response
         let label = format!("{}. {} by {}", i + 1, name, artist);
         alt_text.push_str(&label);
         alt_text.push('\n');
-        let mut image = match Reader::new(Cursor::new(cover)).with_guessed_format() {
-            Ok(image) => image.decode()?,
-            Err(_) => Reader::new(Cursor::new(axum::body::Bytes::copy_from_slice(
-                include_bytes!("../res/placeholder.png"),
-            )))
-            .decode()?,
-        };
+        let mut image = Reader::new(Cursor::new(cover))
+            .with_guessed_format()?
+            .decode()?;
         if params.names.is_some() {
             let font = &Font::try_from_bytes(FONT).ok_or("couldn't read font.")?;
             draw_text_mut(
