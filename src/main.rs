@@ -19,7 +19,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
     let app = Router::new()
         .nest_service("/", ServeDir::new("static"))
         .route("/collage", get(collage));
-    axum::serve(TcpListener::bind("0.0.0.0:8080").await?, app).await?;
+    axum::serve(TcpListener::bind("0.0.0.0:1337").await?, app).await?;
 
     Ok(())
 }
