@@ -119,7 +119,7 @@ async fn collage(Query(params): Query<Input>) -> Result<axum::response::Response
     );
     let page = build_html::HtmlPage::new()
         .with_title("semaninha : )")
-        .with_stylesheet("/style.css")
+        .with_stylesheet("style.css")
         .with_image(image, &alt_text)
         .with_preformatted(alt_text);
 
