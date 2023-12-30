@@ -32,3 +32,7 @@ pre {
 	padding: 1em;
 	vertical-align: top;
 }
+a {
+	color: #6e6a86;
+	text-decoration: none;
+}
