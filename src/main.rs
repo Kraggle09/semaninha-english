@@ -41,7 +41,11 @@ async fn collage(Query(params): Query<Input>) -> Result<axum::response::Response
     .await?;
 
     let size = 300 * params.size as u32;
-    let mut alt_text = String::new();
+    let mut alt_text = format!(
+        "colagem de capas de álbuns em uma grade quadrada com {} linhas e colunas.\n\
+        na ordem das linhas, estão ordenadas as seguintes capas:\n",
+        params.size
+    );
     let mut full_image = RgbImage::new(size, size);
     let mut futures = Vec::new();
     for album in request.topalbums.album {
@@ -56,7 +60,7 @@ async fn collage(Query(params): Query<Input>) -> Result<axum::response::Response
     }
     let covers = try_join_all(futures).await?;
     for (i, (cover, name, artist)) in covers.iter().enumerate() {
-        let label = format!("{} por {},\n", name, artist);
+        let label = format!("\n{}\npor {}\n", name, artist);
         alt_text.push_str(&label);
         let mut image = Reader::new(Cursor::new(cover))
             .with_guessed_format()?
