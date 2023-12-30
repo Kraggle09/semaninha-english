@@ -56,9 +56,8 @@ async fn collage(Query(params): Query<Input>) -> Result<axum::response::Response
     }
     let covers = try_join_all(futures).await?;
     for (i, (cover, name, artist)) in covers.iter().enumerate() {
-        let label = format!("{}. {} by {}", i + 1, name, artist);
+        let label = format!("{} por {},\n", name, artist);
         alt_text.push_str(&label);
-        alt_text.push('\n');
         let mut image = Reader::new(Cursor::new(cover))
             .with_guessed_format()?
             .decode()?;
