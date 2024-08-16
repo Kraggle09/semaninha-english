@@ -18,6 +18,7 @@ image = "0.24"
 imageproc = "0.23"
 rusttype = "0.9"
 base64 = "0.22"
+dotenv = "0.15.0"
 
 [profile.release]
 strip = true

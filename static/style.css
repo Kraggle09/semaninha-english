@@ -16,22 +16,6 @@ input[type=submit] {
 .block {
 	display: inline-block;
 }
-
-img {
-	max-width: 900px;
-	height: auto;
-	border-radius: 1em;
-	display: inline-block;
-}
-pre::before {
-	content: "alt-text: \A\A"
-}
-pre {
-	text-align: left;
-	display: inline-block;
-	padding: 1em;
-	vertical-align: top;
-}
 a {
 	color: #6e6a86;
 	text-decoration: none;

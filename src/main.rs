@@ -1,6 +1,7 @@
 use axum::{extract::Query, http::StatusCode, response::IntoResponse, routing::get, Router};
 use base64::{engine::general_purpose, Engine as _};
 use build_html::{Html, HtmlContainer};
+use dotenv::dotenv;
 use futures::future::try_join_all;
 use image::codecs::png::PngEncoder;
 use image::{io::Reader, GenericImage, RgbImage, Rgba};
@@ -11,11 +12,11 @@ use std::{error::Error, io::Cursor};
 use tokio::net::TcpListener;
 use tower_http::services::fs::ServeDir;
 
-const API_KEY: &str = env!("API_KEY");
 const FONT: &[u8] = include_bytes!("../res/font.ttf");
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn Error>> {
+    dotenv().ok();
     let app = Router::new()
         .nest_service("/", ServeDir::new("static"))
         .route("/collage", get(collage));
@@ -26,6 +27,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
 
 async fn collage(Query(params): Query<Input>) -> Result<axum::response::Response, MyError> {
     let track_ammount = params.size * params.size;
+    let api_key = std::env::var("API_KEY")?;
     let request: Response = reqwest::get(format!(
         "http://ws.audioscrobbler.com/2.0/\
         ?method=user.gettopalbums\
@@ -34,7 +36,7 @@ async fn collage(Query(params): Query<Input>) -> Result<axum::response::Response
         &period={}\
         &api_key={}\
         &format=json",
-        params.user, track_ammount, params.period, API_KEY
+        params.user, track_ammount, params.period, api_key
     ))
     .await?
     .json()
@@ -126,7 +128,7 @@ async fn collage(Query(params): Query<Input>) -> Result<axum::response::Response
             ("name", "viewport"),
             ("content", "width=device-width, initial-scale=1"),
         ])
-        .with_stylesheet("style.css")
+        .with_stylesheet("collage.css")
         .with_image(image, &alt_text)
         .with_preformatted(alt_text);
 
