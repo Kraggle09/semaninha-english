@@ -1,200 +1,29 @@
-use axum::{extract::Query, http::StatusCode, response::IntoResponse, routing::get, Router};
-use base64::{engine::general_purpose, Engine as _};
-use build_html::{Html, HtmlContainer};
+mod cache_handler;
+mod collage;
+
+use axum::{routing::get, Router};
 use dotenv::dotenv;
-use futures::future::try_join_all;
-use image::codecs::png::PngEncoder;
-use image::{io::Reader, GenericImage, RgbImage, Rgba};
-use imageproc::drawing::draw_text_mut;
-use rusttype::{Font, Scale};
-use serde::Deserialize;
-use std::{error::Error, io::Cursor};
+use std::error::Error;
+use tokio::fs;
 use tokio::net::TcpListener;
 use tower_http::services::fs::ServeDir;
-
-const FONT: &[u8] = include_bytes!("../res/font.ttf");
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn Error>> {
     dotenv().ok();
+    assert!(std::env::var("API_KEY").is_ok());
+
+    if !fs::try_exists("collages").await? {
+        fs::create_dir("collages").await?
+    };
+
+    tokio::task::spawn(cache_handler::cleanup_service());
+
     let app = Router::new()
         .nest_service("/", ServeDir::new("static"))
-        .route("/collage", get(collage));
+        .nest_service("/collages/", ServeDir::new("collages"))
+        .route("/collage", get(collage::collage));
     axum::serve(TcpListener::bind("0.0.0.0:1337").await?, app).await?;
 
     Ok(())
-}
-
-async fn collage(Query(params): Query<Input>) -> Result<axum::response::Response, MyError> {
-    let track_ammount = params.size * params.size;
-    let api_key = std::env::var("API_KEY")?;
-    let request: Response = reqwest::get(format!(
-        "http://ws.audioscrobbler.com/2.0/\
-        ?method=user.gettopalbums\
-        &user={}\
-        &limit={}\
-        &period={}\
-        &api_key={}\
-        &format=json",
-        params.user, track_ammount, params.period, api_key
-    ))
-    .await?
-    .json()
-    .await?;
-
-    let size = 300 * params.size as u32;
-    let mut alt_text = format!(
-        "colagem de capas de álbuns em uma grade quadrada com {} linhas e colunas.\n\
-        na ordem das linhas, estão ordenadas as seguintes capas:\n",
-        params.size
-    );
-    let mut full_image = RgbImage::new(size, size);
-    let mut futures = Vec::new();
-    for album in request.topalbums.album {
-        let url = album
-            .image
-            .iter()
-            .last()
-            .ok_or("no image found...")?
-            .text
-            .clone();
-        futures.push(get_cover(url, album.name, album.artist.name));
-    }
-    let covers = try_join_all(futures).await?;
-    for (i, (cover, name, artist)) in covers.iter().enumerate() {
-        let label = format!("\n{}\npor {}\n", name, artist);
-        alt_text.push_str(&label);
-        let mut image = Reader::new(Cursor::new(cover))
-            .with_guessed_format()?
-            .decode()?;
-        if params.names.is_some() {
-            let font = &Font::try_from_bytes(FONT).ok_or("couldn't read font.")?;
-            draw_text_mut(
-                &mut image,
-                Rgba::from([0, 0, 0, 255]),
-                6,
-                6,
-                Scale::uniform(24.0),
-                font,
-                artist,
-            );
-            draw_text_mut(
-                &mut image,
-                Rgba::from([255, 255, 255, 255]),
-                5,
-                5,
-                Scale::uniform(24.0),
-                font,
-                artist,
-            );
-            draw_text_mut(
-                &mut image,
-                Rgba::from([0, 0, 0, 255]),
-                6,
-                30,
-                Scale::uniform(16.0),
-                font,
-                name,
-            );
-            draw_text_mut(
-                &mut image,
-                Rgba::from([255, 255, 255, 255]),
-                5,
-                29,
-                Scale::uniform(16.0),
-                font,
-                name,
-            );
-        }
-        let (x, y) = (i as u32 / params.size as u32, i as u32 % params.size as u32);
-        full_image.copy_from(&image.into_rgb8(), y * 300, x * 300)?;
-    }
-
-    let mut buffer = Vec::new();
-    let encoder = PngEncoder::new_with_quality(
-        Cursor::new(&mut buffer),
-        image::codecs::png::CompressionType::Best,
-        image::codecs::png::FilterType::Adaptive,
-    );
-    full_image.write_with_encoder(encoder)?;
-
-    let image = format!(
-        "data:image/png;base64,{}",
-        general_purpose::STANDARD.encode(&buffer)
-    );
-    let page = build_html::HtmlPage::new()
-        .with_title("semaninha : )")
-        .with_meta(vec![
-            ("name", "viewport"),
-            ("content", "width=device-width, initial-scale=1"),
-        ])
-        .with_stylesheet("collage.css")
-        .with_image(image, &alt_text)
-        .with_preformatted(alt_text);
-
-    Ok(axum::response::Html::from(page.to_html_string()).into_response())
-}
-
-async fn get_cover(
-    url: String,
-    name: String,
-    artist: String,
-) -> Result<(axum::body::Bytes, String, String), reqwest::Error> {
-    let bytes = match reqwest::get(url).await {
-        Ok(request) => request.bytes().await?,
-        Err(_) => axum::body::Bytes::copy_from_slice(include_bytes!("../res/placeholder.png")),
-    };
-    Ok((bytes, name, artist))
-}
-
-#[derive(Deserialize)]
-struct Input {
-    user: String,
-    size: u8,
-    period: String,
-    names: Option<String>,
-}
-
-#[derive(Deserialize, Debug)]
-struct Response {
-    topalbums: TopAlbum,
-}
-
-#[derive(Deserialize, Debug)]
-struct TopAlbum {
-    album: Vec<Album>,
-}
-
-#[derive(Deserialize, Debug)]
-struct Album {
-    name: String,
-    artist: Artist,
-    image: Vec<Image>,
-}
-
-#[derive(Deserialize, Debug)]
-struct Artist {
-    name: String,
-}
-
-#[derive(Deserialize, Debug)]
-struct Image {
-    #[serde(rename = "#text")]
-    text: String,
-}
-
-// convert errors easily :p
-struct MyError(Box<dyn Error>);
-impl IntoResponse for MyError {
-    fn into_response(self) -> axum::response::Response {
-        (StatusCode::INTERNAL_SERVER_ERROR, self.0.to_string()).into_response()
-    }
-}
-impl<E> From<E> for MyError
-where
-    E: Into<Box<dyn Error>>,
-{
-    fn from(err: E) -> Self {
-        Self(err.into())
-    }
 }
