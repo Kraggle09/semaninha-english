@@ -3,7 +3,7 @@ use sha2::{Digest, Sha256};
 use std::path::Path;
 use tokio::{fs, time::Instant};
 
-pub fn gen_hash(albums: &Vec<Album>, text: bool) -> String {
+pub fn gen_hash(albums: &Vec<Album>, text: bool, size: u8) -> String {
     let mut hasher = Sha256::new();
     for album in albums {
         if let Some(image) = album.image.first() {
@@ -14,6 +14,7 @@ pub fn gen_hash(albums: &Vec<Album>, text: bool) -> String {
         true => &[0],
         false => &[1],
     });
+    hasher.update([size]);
     let hash = hasher.finalize();
     hex::encode(hash)
 }

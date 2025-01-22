@@ -3,10 +3,14 @@ mod collage;
 
 use axum::{routing::get, Router};
 use dotenv::dotenv;
+use reqwest::Client;
 use std::error::Error;
+use std::sync::OnceLock;
 use tokio::fs;
 use tokio::net::TcpListener;
 use tower_http::services::fs::ServeDir;
+
+pub static CLIENT: OnceLock<Client> = OnceLock::new();
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn Error>> {
@@ -17,10 +21,12 @@ async fn main() -> Result<(), Box<dyn Error>> {
         fs::create_dir("collages").await?
     };
 
+    CLIENT.get_or_init(Client::new);
+
     tokio::task::spawn(cache_handler::cleanup_service());
 
     let app = Router::new()
-        .nest_service("/", ServeDir::new("static"))
+        .fallback_service(ServeDir::new("static"))
         .nest_service("/collages/", ServeDir::new("collages"))
         .route("/collage", get(collage::collage));
     axum::serve(TcpListener::bind("0.0.0.0:1337").await?, app).await?;

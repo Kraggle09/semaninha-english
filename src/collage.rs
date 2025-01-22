@@ -1,12 +1,14 @@
 use crate::cache_handler;
 
+use crate::CLIENT;
+use ab_glyph::{FontRef, PxScale};
 use axum::{extract::Query, http::StatusCode, response::IntoResponse};
 use build_html::{Html, HtmlContainer};
 use futures::future::try_join_all;
 use image::codecs::png::PngEncoder;
-use image::{io::Reader, GenericImage, RgbImage, Rgba};
+use image::{GenericImage, ImageReader, RgbImage, Rgba};
 use imageproc::drawing::draw_text_mut;
-use rusttype::{Font, Scale};
+use reqwest::Client;
 use serde::Deserialize;
 use std::fs::FileTimes;
 use std::path::PathBuf;
@@ -20,19 +22,22 @@ const PLACEHOLDER: &[u8] = include_bytes!("../res/placeholder.png");
 pub async fn collage(Query(params): Query<Input>) -> Result<axum::response::Response, MyError> {
     let track_ammount = params.size * params.size;
     let api_key = std::env::var("API_KEY")?;
-    let request: Response = reqwest::get(format!(
-        "http://ws.audioscrobbler.com/2.0/\
+    let client = CLIENT.get_or_init(Client::new);
+    let request: Response = client
+        .get(format!(
+            "http://ws.audioscrobbler.com/2.0/\
         ?method=user.gettopalbums\
         &user={}\
         &limit={}\
         &period={}\
         &api_key={}\
         &format=json",
-        params.user, track_ammount, params.period, api_key
-    ))
-    .await?
-    .json()
-    .await?;
+            params.user, track_ammount, params.period, api_key
+        ))
+        .send()
+        .await?
+        .json()
+        .await?;
 
     let albums = request.topalbums.album;
 
@@ -46,7 +51,7 @@ pub async fn collage(Query(params): Query<Input>) -> Result<axum::response::Resp
         alt_text.push_str(&label);
     }
 
-    let hash = cache_handler::gen_hash(&albums, params.names.is_some());
+    let hash = cache_handler::gen_hash(&albums, params.names.is_some(), params.size);
     let hash_path = format!("collages/{hash}.png");
     match fs::try_exists(&hash_path).await {
         Ok(true) => {
@@ -60,7 +65,7 @@ pub async fn collage(Query(params): Query<Input>) -> Result<axum::response::Resp
         }
         Ok(false) => {
             println!("{hash}: gerando imagem...");
-            generate_image(&params, &albums, &hash_path).await?;
+            generate_image(&params, &albums, &hash_path, &hash).await?;
             println!("{hash}: gerado!");
         }
         Err(e) => return Err(e.into()),
@@ -82,7 +87,8 @@ pub async fn collage(Query(params): Query<Input>) -> Result<axum::response::Resp
 async fn generate_image(
     params: &Input,
     albums: &Vec<Album>,
-    location: &String,
+    location: &str,
+    hash: &str,
 ) -> Result<(), MyError> {
     let size = 300 * params.size as u32;
 
@@ -100,18 +106,19 @@ async fn generate_image(
         futures.push(get_cover(url, &album.name, &album.artist.name));
     }
     let covers = try_join_all(futures).await?;
+    println!("{hash}: todas as capas baixadas.");
     for (i, (cover, name, artist)) in covers.iter().enumerate() {
-        let mut image = Reader::new(Cursor::new(cover))
+        let mut image = ImageReader::new(Cursor::new(cover))
             .with_guessed_format()?
             .decode()?;
         if params.names.is_some() {
-            let font = &Font::try_from_bytes(FONT).ok_or("couldn't read font.")?;
+            let font = &FontRef::try_from_slice(FONT)?;
             draw_text_mut(
                 &mut image,
                 Rgba::from([0, 0, 0, 255]),
                 6,
                 6,
-                Scale::uniform(24.0),
+                PxScale::from(24.0),
                 font,
                 artist,
             );
@@ -120,7 +127,7 @@ async fn generate_image(
                 Rgba::from([255, 255, 255, 255]),
                 5,
                 5,
-                Scale::uniform(24.0),
+                PxScale::from(24.0),
                 font,
                 artist,
             );
@@ -129,7 +136,7 @@ async fn generate_image(
                 Rgba::from([0, 0, 0, 255]),
                 6,
                 30,
-                Scale::uniform(16.0),
+                PxScale::from(16.0),
                 font,
                 name,
             );
@@ -138,7 +145,7 @@ async fn generate_image(
                 Rgba::from([255, 255, 255, 255]),
                 5,
                 29,
-                Scale::uniform(16.0),
+                PxScale::from(16.0),
                 font,
                 name,
             );
@@ -146,11 +153,11 @@ async fn generate_image(
         let (x, y) = (i as u32 / params.size as u32, i as u32 % params.size as u32);
         full_image.copy_from(&image.into_rgb8(), y * 300, x * 300)?;
     }
-
+    println!("{hash}: codificando imagem.");
     let mut buffer = Vec::new();
     let encoder = PngEncoder::new_with_quality(
         Cursor::new(&mut buffer),
-        image::codecs::png::CompressionType::Best,
+        image::codecs::png::CompressionType::Fast,
         image::codecs::png::FilterType::Adaptive,
     );
     full_image.write_with_encoder(encoder)?;
@@ -166,7 +173,8 @@ async fn get_cover<'a>(
     name: &'a String,
     artist: &'a String,
 ) -> Result<(axum::body::Bytes, &'a String, &'a String), reqwest::Error> {
-    let bytes = match reqwest::get(url).await {
+    let client = CLIENT.get_or_init(Client::new);
+    let bytes = match client.get(url).send().await {
         Ok(request) => request.bytes().await?,
         Err(_) => axum::body::Bytes::copy_from_slice(PLACEHOLDER),
     };
