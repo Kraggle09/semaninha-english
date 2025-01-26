@@ -1,7 +1,7 @@
 use crate::collage::Album;
 use sha2::{Digest, Sha256};
-use std::path::Path;
-use tokio::{fs, time::Instant};
+use std::{path::Path, time::Duration};
+use tokio::{fs, time::interval};
 
 pub fn gen_hash(albums: &Vec<Album>, text: bool, size: u8) -> String {
     let mut hasher = Sha256::new();
@@ -20,36 +20,32 @@ pub fn gen_hash(albums: &Vec<Album>, text: bool, size: u8) -> String {
 }
 
 pub async fn cleanup_service() -> ! {
-    let mut time = Instant::now();
     let cache_folder = Path::new("collages");
+    let mut interval = interval(Duration::from_secs(60 * 60 * 24));
     loop {
-        if time.elapsed().as_secs() > (60 * 60 * 24) {
-            // um dia mais ou menos.
-            println!("limpando arquivos velhos...");
-            match fs::read_dir(cache_folder).await {
-                Ok(mut readdir) => {
-                    while let Ok(Some(direntry)) = readdir.next_entry().await {
-                        if let Ok(metadata) = direntry.metadata().await {
-                            if let Ok(accessed) = metadata.accessed() {
-                                if let Ok(elapsed) = accessed.elapsed() {
-                                    if elapsed.as_secs() > (60 * 60 * 24 * 7) {
-                                        // uma semana mais ou menos.
-                                        match fs::remove_file(direntry.path()).await {
-                                            Ok(_) => println!(
-                                                "{:#?}: arquivo excluido",
-                                                direntry.file_name()
-                                            ),
-                                            Err(e) => println!("{:#?}: {e}", direntry.file_name()),
-                                        };
-                                    }
+        interval.tick().await;
+        println!("limpando arquivos velhos...");
+        match fs::read_dir(cache_folder).await {
+            Ok(mut readdir) => {
+                while let Ok(Some(direntry)) = readdir.next_entry().await {
+                    if let Ok(metadata) = direntry.metadata().await {
+                        if let Ok(accessed) = metadata.accessed() {
+                            if let Ok(elapsed) = accessed.elapsed() {
+                                if elapsed.as_secs() > (60 * 60 * 24 * 7) {
+                                    match fs::remove_file(direntry.path()).await {
+                                        Ok(_) => println!(
+                                            "{:#?}: arquivo excluido",
+                                            direntry.file_name()
+                                        ),
+                                        Err(e) => println!("{:#?}: {e}", direntry.file_name()),
+                                    };
                                 }
                             }
-                        };
-                    }
+                        }
+                    };
                 }
-                Err(e) => println!("{e}"),
-            };
-            time = Instant::now();
+            }
+            Err(e) => println!("{e}"),
         }
     }
 }
