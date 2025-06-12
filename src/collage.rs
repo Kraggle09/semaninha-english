@@ -77,6 +77,7 @@ pub async fn collage(Query(params): Query<Input>) -> Result<axum::response::Resp
             ("name", "viewport"),
             ("content", "width=device-width, initial-scale=1"),
         ])
+        .with_head_link("favicon.ico", "icon")
         .with_stylesheet("collage.css")
         .with_image(hash_path, &alt_text)
         .with_preformatted(alt_text);
