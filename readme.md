@@ -1,0 +1,40 @@
+# instruções de uso 🎶
+
+pré-requisitos:
+
+* [cargo](https://doc.rust-lang.org/cargo/).
+* [chave last.fm](https://www.last.fm/api).
+
+## compilando.
+
+```sh
+cargo build --release
+```
+
+## utilizando.
+
+copie o arquivo `sample.env` para `.env` e edite seu conteúdo com sua chave pública. dependendo do ambiente, você pode colocar a variável `API_KEY` de outra forma.
+
+```sh
+cp sample.env .env
+vim .env
+```
+
+faça um diretório para a execução do programa. o sub-diretório `collages/` irá conter o cache baseado no sistema de arquivos.
+
+
+```sh
+mkdir ~/semaninha
+mkdir ~/semaninha/collages
+cp static ~/semaninha/
+```
+
+um exemplo de como executar o programa:
+
+```sh
+cp target/release/semaninha ~/semaninha
+cd ~/semaninha
+./semaninha
+```
+
+ao executar o programa, o serviço irá iniciar no endereço `127.0.0.1:1337` e você pode utilizar um proxy reverso para serví-lo na internet.
