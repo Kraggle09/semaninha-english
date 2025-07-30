@@ -23,23 +23,17 @@ pub async fn collage(Query(params): Query<Input>) -> Result<axum::response::Resp
     let track_ammount = params.size * params.size;
     let api_key = std::env::var("API_KEY")?;
     let client = CLIENT.get_or_init(Client::new);
-    let request: Response = client
-        .get(format!(
-            "http://ws.audioscrobbler.com/2.0/\
-        ?method=user.gettopalbums\
-        &user={}\
-        &limit={}\
-        &period={}\
-        &api_key={}\
-        &format=json",
-            params.user, track_ammount, params.period, api_key
-        ))
-        .send()
-        .await?
-        .json()
-        .await?;
+    let request = client.get("http://ws.audioscrobbler.com/2.0/").query(&[
+        ("method", "user.gettopalbums"),
+        ("user", &params.user),
+        ("limit", &track_ammount.to_string()),
+        ("period", &params.period),
+        ("api_key", &api_key),
+        ("format", "json"),
+    ]);
+    let response: Response = request.send().await?.json().await?;
 
-    let albums = request.topalbums.album;
+    let albums = response.topalbums.album;
 
     let mut alt_text = format!(
         "colagem de capas de álbuns em uma grade quadrada com {} linhas e colunas.\n\
