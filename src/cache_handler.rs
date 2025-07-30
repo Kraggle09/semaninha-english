@@ -1,7 +1,11 @@
 use crate::collage::Album;
 use sha2::{Digest, Sha256};
 use std::{path::Path, time::Duration};
-use tokio::{fs::{self, DirEntry}, spawn, time::interval};
+use tokio::{
+    fs::{self, DirEntry},
+    spawn,
+    time::interval,
+};
 
 pub fn gen_hash(albums: &Vec<Album>, text: bool, size: u8) -> String {
     let mut hasher = Sha256::new();
@@ -55,10 +59,7 @@ async fn check_and_remove(direntry: DirEntry) {
                 if elapsed.as_secs() > (60 * 60 * 24 * 7) {
                     match fs::remove_file(direntry.path()).await {
                         Err(e) => println!("{:#?}: {e}", direntry.file_name()),
-                        Ok(_) => println!(
-                            "{:#?}: arquivo excluido",
-                            direntry.file_name()
-                        ),
+                        Ok(_) => println!("{:#?}: arquivo excluido", direntry.file_name()),
                     };
                 }
             }
