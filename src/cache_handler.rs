@@ -51,18 +51,16 @@ pub async fn cleanup_service() -> ! {
 }
 
 async fn check_and_remove(direntry: DirEntry) {
-    if let Ok(metadata) = direntry.metadata().await {
+    if let Ok(metadata) = direntry.metadata().await
         // use access date on file metadata to determine if the file is unused.
-        if let Ok(accessed) = metadata.accessed() {
-            if let Ok(elapsed) = accessed.elapsed() {
-                // check if file was accessed more than one week (7 days) ago.
-                if elapsed.as_secs() > (60 * 60 * 24 * 7) {
-                    match fs::remove_file(direntry.path()).await {
-                        Err(e) => println!("{:#?}: {e}", direntry.file_name()),
-                        Ok(_) => println!("{:#?}: arquivo excluido", direntry.file_name()),
-                    };
-                }
-            }
+        && let Ok(accessed) = metadata.accessed()
+        && let Ok(elapsed) = accessed.elapsed()
+        // check if file was accessed more than one week (7 days) ago.
+        && elapsed.as_secs() > (60 * 60 * 24 * 7)
+    {
+        match fs::remove_file(direntry.path()).await {
+            Err(e) => println!("{:#?}: {e}", direntry.file_name()),
+            Ok(_) => println!("{:#?}: arquivo excluido", direntry.file_name()),
         }
     }
 }
