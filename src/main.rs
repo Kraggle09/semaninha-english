@@ -1,7 +1,7 @@
 mod cache_handler;
 mod collage;
 
-use axum::{routing::get, Router};
+use axum::{Router, routing::get};
 use dotenv::dotenv;
 use reqwest::Client;
 use std::error::Error;
