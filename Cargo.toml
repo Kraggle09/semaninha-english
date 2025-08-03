@@ -3,9 +3,23 @@ name = "semaninha"
 version = "0.1.0"
 edition = "2024"
 
-# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
-
 [dependencies]
+semaninhalib = { path = "lib" }
+
+axum.workspace = true
+tower-http.workspace = true
+reqwest.workspace = true
+tokio.workspace = true
+futures.workspace = true
+serde.workspace = true
+build_html.workspace = true
+dotenv.workspace = true
+anyhow.workspace = true
+
+[workspace]
+members = ["lib"]
+
+[workspace.dependencies]
 axum = "0.8"
 tower-http = {version= "0.6", features = ["fs"]}
 reqwest = {version = "0.12", default-features = false, features = ["json", "rustls-tls"]}
@@ -14,7 +28,7 @@ futures = "0.3"
 serde = {version = "1", features = ["derive"]}
 serde_json = "1"
 build_html = "2.4"
-image = {version = "0.25", default-features = false, features = ["png"]}
+image = {version = "0.25", default-features = false, features = ["png", "jpeg"]}
 imageproc = "0.25"
 rusttype = "0.9"
 dotenv = "0.15.0"
@@ -22,6 +36,7 @@ dirs = "6.0.0"
 sha2 = "0.10.8"
 hex = "0.4.3"
 ab_glyph = "0.2.29"
+anyhow  = "1"
 
 [profile.release]
 strip = true

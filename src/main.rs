@@ -1,4 +1,3 @@
-mod cache_handler;
 mod collage;
 
 use axum::{Router, routing::get};
@@ -15,7 +14,8 @@ pub static CLIENT: OnceLock<Client> = OnceLock::new();
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn Error>> {
     dotenv().ok();
-    assert!(std::env::var("API_KEY").is_ok());
+    assert!(std::env::var("LASTFM_API_KEY").is_ok());
+    assert!(std::env::var("LISTENBRAINZ_API_KEY").is_ok());
 
     if !fs::try_exists("collages").await? {
         fs::create_dir("collages").await?
@@ -23,7 +23,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
 
     CLIENT.get_or_init(Client::new);
 
-    tokio::task::spawn(cache_handler::cleanup_service());
+    tokio::task::spawn(semaninhalib::cache_handler::cleanup_service());
 
     let app = Router::new()
         .fallback_service(ServeDir::new("static"))

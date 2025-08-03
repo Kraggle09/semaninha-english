@@ -1,4 +1,7 @@
 /target
+
+/lib/target/
+
 /collages
 .env
 .DS_Store

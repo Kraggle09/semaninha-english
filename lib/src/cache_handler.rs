@@ -1,4 +1,5 @@
-use crate::collage::Album;
+use crate::platform::CommonAlbum;
+
 use sha2::{Digest, Sha256};
 use std::{path::Path, time::Duration};
 use tokio::{
@@ -7,17 +8,15 @@ use tokio::{
     time::interval,
 };
 
-pub fn gen_hash(albums: &Vec<Album>, text: bool, size: u8) -> String {
+pub fn gen_hash(albums: &Vec<CommonAlbum>, text: bool, size: u8) -> String {
     let mut hasher = Sha256::new();
     for album in albums {
-        if let Some(image) = album.image.first() {
-            hasher.update(&image.text);
+        hasher.update(&album.cover);
+        if text {
+            hasher.update(&album.name);
+            hasher.update(&album.artist);
         }
     }
-    hasher.update(match text {
-        true => &[0],
-        false => &[1],
-    });
     hasher.update([size]);
     let hash = hasher.finalize();
     hex::encode(hash)

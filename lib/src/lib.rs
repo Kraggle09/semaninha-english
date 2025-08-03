@@ -1,0 +1,119 @@
+pub mod cache_handler;
+pub mod platform;
+
+use ab_glyph::{FontRef, PxScale};
+use anyhow::Result;
+use image::codecs::png::PngEncoder;
+use image::imageops::FilterType;
+use image::{GenericImage, ImageReader, RgbImage, Rgba};
+use imageproc::drawing::draw_text_mut;
+use platform::CommonAlbum;
+use std::fs::FileTimes;
+use std::io::Cursor;
+use std::path::PathBuf;
+use std::time::SystemTime;
+use tokio::fs;
+
+const FONT: &[u8] = include_bytes!("../res/font.ttf");
+
+pub async fn cached_generate_image(
+    size: u8,
+    names: bool,
+    albums: &Vec<CommonAlbum>,
+) -> Result<String> {
+    let hash = cache_handler::gen_hash(albums, names, size);
+    let hash_path = format!("collages/{hash}.png");
+    match fs::try_exists(&hash_path).await {
+        Ok(true) => {
+            println!("{hash}: cache hit");
+            let file = fs::File::open(&hash_path).await?;
+            let metadata = file.metadata().await?;
+            let times = FileTimes::new()
+                .set_modified(metadata.modified()?)
+                .set_accessed(SystemTime::now());
+            file.into_std().await.set_times(times)?;
+        }
+        Ok(false) => {
+            println!("{hash}: gerando imagem...");
+            let size = size as u32;
+            generate_image(size, names, albums, &hash_path, &hash).await?;
+            println!("{hash}: gerado!");
+        }
+        Err(e) => return Err(e.into()),
+    };
+    Ok(hash_path)
+}
+
+pub async fn generate_image(
+    size: u32,
+    names: bool,
+    albums: &[CommonAlbum],
+    location: &str,
+    hash: &str,
+) -> Result<PathBuf> {
+    let mut full_image = RgbImage::new(size * 300, size * 300);
+
+    println!("{hash}: todas as capas baixadas.");
+    for (i, album) in albums.iter().enumerate() {
+        let mut image = ImageReader::new(Cursor::new(&album.cover))
+            .with_guessed_format()?
+            .decode()?;
+        if image.width() != 300 || image.height() != 300 {
+            image = image.resize_to_fill(300, 300, FilterType::Nearest);
+        }
+        if names {
+            let font = &FontRef::try_from_slice(FONT)?;
+            draw_text_mut(
+                &mut image,
+                Rgba::from([0, 0, 0, 255]),
+                6,
+                6,
+                PxScale::from(24.0),
+                font,
+                &album.artist,
+            );
+            draw_text_mut(
+                &mut image,
+                Rgba::from([255, 255, 255, 255]),
+                5,
+                5,
+                PxScale::from(24.0),
+                font,
+                &album.artist,
+            );
+            draw_text_mut(
+                &mut image,
+                Rgba::from([0, 0, 0, 255]),
+                6,
+                30,
+                PxScale::from(16.0),
+                font,
+                &album.name,
+            );
+            draw_text_mut(
+                &mut image,
+                Rgba::from([255, 255, 255, 255]),
+                5,
+                29,
+                PxScale::from(16.0),
+                font,
+                &album.name,
+            );
+        }
+        let (x, y) = (i as u32 / size, i as u32 % size);
+        full_image.copy_from(&image.into_rgb8(), y * 300, x * 300)?;
+    }
+    println!("{hash}: codificando imagem.");
+    let mut buffer = Vec::new();
+    let encoder = PngEncoder::new_with_quality(
+        Cursor::new(&mut buffer),
+        image::codecs::png::CompressionType::Fast,
+        image::codecs::png::FilterType::Adaptive,
+    );
+    full_image.write_with_encoder(encoder)?;
+
+    let path = PathBuf::from(location);
+    full_image.save(&path)?;
+
+    Ok(path)
+}
