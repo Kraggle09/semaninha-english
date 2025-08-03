@@ -4,6 +4,7 @@ pré-requisitos:
 
 * [cargo](https://doc.rust-lang.org/cargo/).
 * [chave last.fm](https://www.last.fm/api).
+* [chave listenbrainz](https://listenbrainz.readthedocs.io/en/latest/users/api/index.html).
 
 ## compilando.
 
@@ -13,7 +14,7 @@ cargo build --release
 
 ## utilizando.
 
-copie o arquivo `sample.env` para `.env` e edite seu conteúdo com sua chave pública. dependendo do ambiente, você pode colocar a variável `API_KEY` de outra forma.
+copie o arquivo `sample.env` para `.env` e edite seu conteúdo com suas chaves pública. dependendo do ambiente, você pode colocar as variáveis `LASTFM_API_KEY` e `LISTENBRAINZ_API_KEY` de outra forma.
 
 ```sh
 cp sample.env .env
