@@ -59,7 +59,7 @@ pub async fn generate_image(
             .with_guessed_format()?
             .decode()?;
         if image.width() != 300 || image.height() != 300 {
-            image = image.resize_to_fill(300, 300, FilterType::Nearest);
+            image = image.resize_to_fill(300, 300, FilterType::Lanczos3);
         }
         if names {
             let font = &FontRef::try_from_slice(FONT)?;
