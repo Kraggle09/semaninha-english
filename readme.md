@@ -1,4 +1,4 @@
-# instruções de uso 🎶
+# instruções de uso 🎶 [![Build Status](https://drone.envs.net/api/badges/piuvas/semaninha/status.svg)](https://drone.envs.net/piuvas/semaninha)
 
 pré-requisitos:
 
@@ -39,3 +39,9 @@ cd ~/semaninha
 ```
 
 ao executar o programa, o serviço irá iniciar no endereço `127.0.0.1:1337` e você pode utilizar um proxy reverso para serví-lo na internet.
+
+---
+
+## créditos.
+
+fonte utilizada: [atkinson hyperlegible](https://www.brailleinstitute.org/freefont/).

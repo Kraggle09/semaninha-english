@@ -1,9 +1,11 @@
+use std::hash::{DefaultHasher, Hasher};
+
 use anyhow::Result;
 use futures::future::join_all;
 use reqwest::Client;
 use serde::Deserialize;
 
-use super::{CommonAlbum, PLACEHOLDER, Period, get_cover};
+use super::{AlbumCover, CommonAlbum, Period, get_cover};
 
 pub async fn get(client: Client, size: u8, user: &str, period: Period) -> Result<Vec<CommonAlbum>> {
     let period = match period {
@@ -28,6 +30,8 @@ pub async fn get(client: Client, size: u8, user: &str, period: Period) -> Result
 
     let mut futures = Vec::new();
     for album in response.topalbums.album {
+        let name = album.name;
+        let artist = album.artist.name;
         let cover_url = album
             .image
             .last()
@@ -35,13 +39,19 @@ pub async fn get(client: Client, size: u8, user: &str, period: Period) -> Result
 
         let client = client.clone();
         futures.push(async move {
-            let bytes = get_cover(client, &cover_url)
-                .await
-                .unwrap_or(PLACEHOLDER.to_owned());
+            let cover = match get_cover(client, &cover_url).await {
+                Ok(bytes) => AlbumCover::ImageBytes(bytes),
+                Err(_) => {
+                    let mut hasher = DefaultHasher::new();
+                    hasher.write(name.as_bytes());
+                    hasher.write(artist.as_bytes());
+                    AlbumCover::Hash(hasher.finish())
+                }
+            };
             CommonAlbum {
-                name: album.name,
-                artist: album.artist.name,
-                cover: bytes,
+                name,
+                artist,
+                cover,
             }
         });
     }

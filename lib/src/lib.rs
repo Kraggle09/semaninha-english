@@ -1,17 +1,19 @@
 pub mod cache_handler;
 pub mod platform;
 
-use ab_glyph::{FontRef, PxScale};
-use anyhow::Result;
-use image::codecs::png::PngEncoder;
-use image::imageops::FilterType;
-use image::{GenericImage, ImageReader, RgbImage, Rgba};
-use imageproc::drawing::draw_text_mut;
-use platform::CommonAlbum;
 use std::fs::FileTimes;
 use std::io::Cursor;
 use std::path::PathBuf;
 use std::time::SystemTime;
+
+use ab_glyph::{FontRef, PxScale};
+use anyhow::Result;
+use image::codecs::png::PngEncoder;
+use image::imageops::FilterType;
+use image::{DynamicImage, GenericImage, ImageReader, RgbImage, Rgba};
+use imageproc::drawing::draw_text_mut;
+use platform::{AlbumCover, CommonAlbum};
+
 use tokio::fs;
 
 const FONT: &[u8] = include_bytes!("../res/font.ttf");
@@ -55,9 +57,13 @@ pub async fn generate_image(
 
     println!("{hash}: todas as capas baixadas.");
     for (i, album) in albums.iter().enumerate() {
-        let mut image = ImageReader::new(Cursor::new(&album.cover))
-            .with_guessed_format()?
-            .decode()?;
+        let mut image = match &album.cover {
+            AlbumCover::ImageBytes(bytes) => ImageReader::new(Cursor::new(bytes))
+                .with_guessed_format()?
+                .decode()?,
+            AlbumCover::Hash(hash) => gen_placeholder(hash)?,
+        };
+
         if image.width() != 300 || image.height() != 300 {
             image = image.resize_to_fill(300, 300, FilterType::Lanczos3);
         }
@@ -116,4 +122,18 @@ pub async fn generate_image(
     full_image.save(&path)?;
 
     Ok(path)
+}
+
+const PLACEHOLDER: &[u8] = include_bytes!("../res/placeholder.png");
+
+pub fn gen_placeholder(hash: &u64) -> Result<DynamicImage> {
+    let hash = *hash;
+    // (hash / MAX) * 360, but dividing first to fit a u64.
+    let a = u64::MAX / 360;
+    let hueshift = hash / a;
+
+    let image = ImageReader::new(Cursor::new(PLACEHOLDER))
+        .with_guessed_format()?
+        .decode()?;
+    Ok(image.huerotate(hueshift as i32))
 }

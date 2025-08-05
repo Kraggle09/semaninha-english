@@ -1,7 +1,8 @@
-use crate::platform::CommonAlbum;
+use crate::platform::{AlbumCover, CommonAlbum};
+
+use std::{path::Path, time::Duration};
 
 use sha2::{Digest, Sha256};
-use std::{path::Path, time::Duration};
 use tokio::{
     fs::{self, DirEntry},
     spawn,
@@ -11,7 +12,10 @@ use tokio::{
 pub fn gen_hash(albums: &Vec<CommonAlbum>, text: bool, size: u8) -> String {
     let mut hasher = Sha256::new();
     for album in albums {
-        hasher.update(&album.cover);
+        match &album.cover {
+            AlbumCover::ImageBytes(bytes) => hasher.update(bytes),
+            AlbumCover::Hash(hash) => hasher.update(hash.to_ne_bytes()),
+        }
         if text {
             hasher.update(&album.name);
             hasher.update(&album.artist);

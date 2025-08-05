@@ -1,9 +1,11 @@
+use std::hash::{DefaultHasher, Hasher};
+
 use anyhow::Result;
 use futures::future::join_all;
 use reqwest::Client;
 use serde::Deserialize;
 
-use super::{CommonAlbum, PLACEHOLDER, Period, get_cover};
+use super::{AlbumCover, CommonAlbum, Period, get_cover};
 
 pub async fn get(client: Client, size: u8, user: &str, period: Period) -> Result<Vec<CommonAlbum>> {
     let range = match period {
@@ -26,23 +28,28 @@ pub async fn get(client: Client, size: u8, user: &str, period: Period) -> Result
 
     let mut futures = Vec::new();
     for release_group in response.payload.release_groups {
-        let cover_url = release_group
-            .release_group_mbid
-            .map_or(String::new(), |mbid| {
-                format!("https://coverartarchive.org/release-group/{mbid}/front-500")
-            });
-
         let client = client.clone();
         futures.push(async move {
-            let bytes = get_cover(client, &cover_url)
-                .await
-                .unwrap_or(PLACEHOLDER.to_owned());
+            let name = release_group.release_group_name;
+            let artist = release_group.artist_name;
+            let cover = if let Some(mbid) = release_group.release_group_mbid
+                && let cover_url =
+                    format!("https://coverartarchive.org/release-group/{mbid}/front-500")
+                && let Ok(bytes) = get_cover(client, &cover_url).await
+            {
+                AlbumCover::ImageBytes(bytes)
+            } else {
+                let mut hasher = DefaultHasher::new();
+                hasher.write(name.as_bytes());
+                hasher.write(artist.as_bytes());
+                AlbumCover::Hash(hasher.finish())
+            };
             CommonAlbum {
-                name: release_group.release_group_name,
-                artist: release_group.artist_name,
-                cover: bytes,
+                name,
+                artist,
+                cover,
             }
-        });
+        })
     }
 
     let albums = join_all(futures).await;

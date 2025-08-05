@@ -1,10 +1,11 @@
 mod collage;
 
+use std::error::Error;
+use std::sync::OnceLock;
+
 use axum::{Router, routing::get};
 use dotenv::dotenv;
 use reqwest::Client;
-use std::error::Error;
-use std::sync::OnceLock;
 use tokio::fs;
 use tokio::net::TcpListener;
 use tower_http::services::fs::ServeDir;

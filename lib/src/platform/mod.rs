@@ -2,6 +2,7 @@ mod lastfm;
 mod listenbrainz;
 
 use anyhow::Result;
+use image::EncodableLayout;
 use reqwest::Client;
 
 pub async fn get_albums(
@@ -28,14 +29,9 @@ pub async fn get_albums(
     Ok((albums, alt_text))
 }
 
-const PLACEHOLDER: &[u8] = include_bytes!("../../res/placeholder.png");
-
 pub async fn get_cover(client: Client, url: &str) -> Result<Vec<u8>, reqwest::Error> {
-    let client = client;
-    let bytes = match client.get(url).send().await {
-        Ok(request) => request.bytes().await?.to_vec(),
-        Err(_) => PLACEHOLDER.to_vec(),
-    };
+    let request = client.get(url).send().await?.error_for_status()?;
+    let bytes = request.bytes().await?.as_bytes().to_vec();
     Ok(bytes)
 }
 
@@ -56,5 +52,11 @@ pub enum Period {
 pub struct CommonAlbum {
     pub name: String,
     pub artist: String,
-    pub cover: Vec<u8>,
+    // the cover can either be the image's bytes or a hash used to randomize the placeholder color.
+    pub cover: AlbumCover,
+}
+
+pub enum AlbumCover {
+    ImageBytes(Vec<u8>),
+    Hash(u64),
 }
