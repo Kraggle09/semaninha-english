@@ -27,7 +27,7 @@ pub async fn get(client: Client, size: u8, user: &str, period: Period) -> Result
         ("format", "json"),
     ]);
 
-    let response = request.send().await?;
+    let response = request.send().await?.error_for_status()?;
     let parsed_response: Response = response.json().await?;
 
     let mut futures = Vec::new();

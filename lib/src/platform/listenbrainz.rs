@@ -25,8 +25,10 @@ pub async fn get(client: Client, size: u8, user: &str, period: Period) -> Result
         .header("Authorization", format!("Token {api_key}"))
         .query(&[("range", range), ("count", &track_ammount.to_string())]);
 
-    let response = request.send().await?;
-    if response.status() == 204 {return Ok(Vec::new())};
+    let response = request.send().await?.error_for_status()?;
+    if response.status() == 204 {
+        return Ok(Vec::new());
+    };
     let parsed_response: Response = response.json().await?;
 
     let mut futures = Vec::new();
