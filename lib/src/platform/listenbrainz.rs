@@ -24,10 +24,13 @@ pub async fn get(client: Client, size: u8, user: &str, period: Period) -> Result
         .get(url)
         .header("Authorization", format!("Token {api_key}"))
         .query(&[("range", range), ("count", &track_ammount.to_string())]);
-    let response: Response = request.send().await?.json().await?;
+
+    let response = request.send().await?;
+    if response.status() == 204 {return Ok(Vec::new())};
+    let parsed_response: Response = response.json().await?;
 
     let mut futures = Vec::new();
-    for release_group in response.payload.release_groups {
+    for release_group in parsed_response.payload.release_groups {
         let client = client.clone();
         futures.push(async move {
             let name = release_group.release_group_name;

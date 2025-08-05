@@ -26,10 +26,12 @@ pub async fn get(client: Client, size: u8, user: &str, period: Period) -> Result
         ("api_key", &api_key),
         ("format", "json"),
     ]);
-    let response: Response = request.send().await?.json().await?;
+
+    let response = request.send().await?;
+    let parsed_response: Response = response.json().await?;
 
     let mut futures = Vec::new();
-    for album in response.topalbums.album {
+    for album in parsed_response.topalbums.album {
         let name = album.name;
         let artist = album.artist.name;
         let cover_url = album
