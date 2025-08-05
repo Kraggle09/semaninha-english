@@ -21,7 +21,7 @@ const FONT: &[u8] = include_bytes!("../res/font.ttf");
 pub async fn cached_generate_image(
     size: u8,
     names: bool,
-    albums: &Vec<CommonAlbum>,
+    albums: &[CommonAlbum],
 ) -> Result<String> {
     let hash = cache_handler::gen_hash(albums, names, size);
     let hash_path = format!("collages/{hash}.png");

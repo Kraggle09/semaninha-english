@@ -9,7 +9,7 @@ use tokio::{
     time::interval,
 };
 
-pub fn gen_hash(albums: &Vec<CommonAlbum>, text: bool, size: u8) -> String {
+pub fn gen_hash(albums: &[CommonAlbum], text: bool, size: u8) -> String {
     let mut hasher = Sha256::new();
     for album in albums {
         match &album.cover {
