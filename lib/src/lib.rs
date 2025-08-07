@@ -16,7 +16,7 @@ use platform::{AlbumCover, CommonAlbum};
 
 use tokio::fs;
 
-const FONT: &[u8] = include_bytes!("../res/font.ttf");
+const FONT: &[u8] = include_bytes!("../res/atkinson-hyperlegible.ttf");
 
 pub async fn cached_generate_image(
     size: u8,

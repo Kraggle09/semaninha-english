@@ -11,19 +11,14 @@ pub async fn get_albums(
     user: &str,
     period: Period,
     platform: Platform,
-) -> Result<(Vec<CommonAlbum>, String)> {
+) -> Result<(Vec<CommonAlbum>, Vec<(String, String)>)> {
     let albums: Vec<CommonAlbum> = match platform {
         Platform::LastFM => lastfm::get(client, size, user, period).await?,
         Platform::ListenBrainz => listenbrainz::get(client, size, user, period).await?,
     };
-
-    let mut alt_text = format!(
-        "colagem de capas de álbuns em uma grade quadrada com {size} linhas e colunas.\n\
-        na ordem das linhas, estão ordenadas as seguintes capas:\n"
-    );
+    let mut alt_text = Vec::new();
     for album in &albums {
-        let label = format!("\n{}\npor {}\n", album.name, album.artist);
-        alt_text.push_str(&label);
+        alt_text.push((album.name.clone(), album.artist.clone()));
     }
 
     Ok((albums, alt_text))
