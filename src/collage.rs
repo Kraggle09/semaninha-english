@@ -19,7 +19,7 @@ pub async fn collage(Query(params): Query<Input>) -> Result<axum::response::Resp
             return Ok((
                 StatusCode::BAD_REQUEST,
                 Html::from(
-                    ExceptionTemplate::from((StatusCode::BAD_REQUEST, "período inválido!"))
+                    ExceptionTemplate::from((StatusCode::BAD_REQUEST, "plataforma inválida!"))
                         .render()?,
                 ),
             )
