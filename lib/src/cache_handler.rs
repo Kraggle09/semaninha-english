@@ -16,13 +16,13 @@ pub fn gen_hash(albums: &[CommonAlbum], text: bool, size: u8) -> String {
     let instant = Instant::now();
     let mut hasher = Sha256::new();
     hasher.update(PLACEHOLDER);
-    hasher.update(FONT);
     for album in albums {
         match &album.cover {
             AlbumCover::ImageBytes(bytes) => hasher.update(bytes),
             AlbumCover::Hash(hash) => hasher.update(hash.to_ne_bytes()),
         }
         if text {
+            hasher.update(FONT);
             hasher.update(&album.name);
             hasher.update(&album.artist);
         }
