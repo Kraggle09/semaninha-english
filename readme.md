@@ -49,4 +49,6 @@ ao executar o programa, o serviço irá iniciar no endereço `127.0.0.1:1337` e 
 
 ## créditos.
 
-fonte utilizada: [atkinson hyperlegible](https://www.brailleinstitute.org/freefont/).
+fonte principal: [mona sans](https://github.com/mona-sans).
+fonte utilizada nas colagens: [atkinson hyperlegible](https://www.brailleinstitute.org/freefont/).
+tema de cores: [rosé pine](https://rosepinetheme.com/).

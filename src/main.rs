@@ -1,11 +1,15 @@
 mod collage;
+mod templating;
 
-use std::error::Error;
 use std::sync::OnceLock;
 
+use anyhow::Result;
+use askama::Template;
+use axum::response::{Html, IntoResponse};
 use axum::{Router, routing::get};
+use collage::MyError;
 use dotenv::dotenv;
-use reqwest::Client;
+use reqwest::{Client, StatusCode};
 use tokio::fs;
 use tokio::net::TcpListener;
 use tower_http::services::fs::ServeDir;
@@ -13,7 +17,7 @@ use tower_http::services::fs::ServeDir;
 pub static CLIENT: OnceLock<Client> = OnceLock::new();
 
 #[tokio::main]
-async fn main() -> Result<(), Box<dyn Error>> {
+async fn main() -> Result<()> {
     dotenv().ok();
     assert!(std::env::var("LASTFM_API_KEY").is_ok());
     assert!(std::env::var("LISTENBRAINZ_API_KEY").is_ok());
@@ -39,8 +43,17 @@ async fn main() -> Result<(), Box<dyn Error>> {
     let app = Router::new()
         .fallback_service(ServeDir::new("static"))
         .nest_service("/collages/", ServeDir::new("collages"))
+        .route("/", get(index))
         .route("/collage", get(collage::collage));
     axum::serve(TcpListener::bind(address).await?, app).await?;
 
     Ok(())
+}
+
+async fn index() -> Result<axum::response::Response, MyError> {
+    Ok((
+        StatusCode::OK,
+        Html::from(templating::IndexTemplate {}.render()?),
+    )
+        .into_response())
 }
