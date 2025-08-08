@@ -16,6 +16,11 @@ cargo build --release
 
 copie o arquivo `sample.env` para `.env` e edite seu conteúdo com suas chaves pública. dependendo do ambiente, você pode colocar as variáveis `LASTFM_API_KEY` e `LISTENBRAINZ_API_KEY` de outra forma.
 
+> [!TIP]
+> você também pode utilizar as variáveis opcionais:
+> - `PORT` para escolher uma porta de execução local
+> - `NO_CLEANUP` para ignorar a limpeza de cache (útil se, por algum motivo, você estiver rodando múltiplas instâncias com um symlink.)
+
 ```sh
 cp sample.env .env
 vim .env
