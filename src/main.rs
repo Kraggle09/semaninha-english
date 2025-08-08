@@ -24,13 +24,23 @@ async fn main() -> Result<(), Box<dyn Error>> {
 
     CLIENT.get_or_init(Client::new);
 
-    tokio::task::spawn(semaninhalib::cache_handler::cleanup_service());
+    if let Err(_) = std::env::var("NO_CLEANUP") {
+        tokio::task::spawn(semaninhalib::cache_handler::cleanup_service());
+    } else {
+        println!("limpeza de arquivos desabilitada!");
+    }
+
+
+    let address = match std::env::var("PORT") {
+        Ok(port) => format!("0.0.0.0:{port}"),
+        Err(_) => String::from("0.0.0.0:1337"),
+    };
 
     let app = Router::new()
         .fallback_service(ServeDir::new("static"))
         .nest_service("/collages/", ServeDir::new("collages"))
         .route("/collage", get(collage::collage));
-    axum::serve(TcpListener::bind("0.0.0.0:1337").await?, app).await?;
+    axum::serve(TcpListener::bind(address).await?, app).await?;
 
     Ok(())
 }
