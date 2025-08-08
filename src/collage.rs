@@ -15,7 +15,16 @@ pub async fn collage(Query(params): Query<Input>) -> Result<axum::response::Resp
     let platform = match params.platform.as_str() {
         "lastfm" => Platform::LastFM,
         "listenbrainz" => Platform::ListenBrainz,
-        _ => return Ok((StatusCode::BAD_REQUEST, "plataforma inválida!").into_response()),
+        _ => {
+            return Ok((
+                StatusCode::BAD_REQUEST,
+                Html::from(
+                    ExceptionTemplate::from((StatusCode::BAD_REQUEST, "período inválido!"))
+                        .render()?,
+                ),
+            )
+                .into_response());
+        }
     };
 
     let period = match params.period.as_str() {
@@ -25,7 +34,16 @@ pub async fn collage(Query(params): Query<Input>) -> Result<axum::response::Resp
         "6meses" => Period::SixMonth,
         "ano" => Period::Year,
         "sempre" => Period::AllTime,
-        _ => return Ok((StatusCode::BAD_REQUEST, "período inválido!").into_response()),
+        _ => {
+            return Ok((
+                StatusCode::BAD_REQUEST,
+                Html::from(
+                    ExceptionTemplate::from((StatusCode::BAD_REQUEST, "período inválido!"))
+                        .render()?,
+                ),
+            )
+                .into_response());
+        }
     };
 
     let (albums, alt_text) = semaninhalib::platform::get_albums(
@@ -36,6 +54,20 @@ pub async fn collage(Query(params): Query<Input>) -> Result<axum::response::Resp
         platform,
     )
     .await?;
+
+    if albums.is_empty() {
+        return Ok((
+            StatusCode::NO_CONTENT,
+            Html::from(
+                ExceptionTemplate::from((
+                    StatusCode::NO_CONTENT,
+                    "não há álbuns para exibir. tente ouvir algumas músicas!",
+                ))
+                .render()?,
+            ),
+        )
+            .into_response());
+    }
 
     let image_path =
         semaninhalib::cached_generate_image(params.size, params.names.is_some(), &albums).await?;

@@ -57,8 +57,13 @@ main {
 	max-width: 90%;
 	margin: auto;
 }
-figure {
+div.collage {
+	display: flex;
 	flex-wrap: wrap;
+	justify-content: center;
+}
+figure {
+	flex: 0 1 500px;
 
 	width: 500px;
 	max-width: 90%;
@@ -66,7 +71,15 @@ figure {
 	margin: auto;
 }
 figcaption {
-	flex-wrap: wrap;
+	flex: 0 1 500px;
+
+	width: 500px;
+	max-width: 90%;
+	max-height: 500px;
+
+	overflow: scroll;
+	scrollbar-color: var(--iris);
+
 	text-align: left;
 	padding: 0.5em;
 
@@ -152,7 +165,7 @@ img {
 }
 
 footer {
-	padding-top: 2em;
+	padding-top: 1em;
 	color: var(--muted);
 	a {
 		color: var(--muted);
