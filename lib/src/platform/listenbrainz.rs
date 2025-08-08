@@ -28,7 +28,7 @@ pub async fn get(client: Client, size: u8, user: &str, period: Period) -> Result
     let response = request.send().await?.error_for_status()?;
     if response.status() == 204 {
         return Ok(Vec::new());
-    };
+    }
     let parsed_response: Response = response.json().await?;
 
     let mut futures = Vec::new();
@@ -54,7 +54,7 @@ pub async fn get(client: Client, size: u8, user: &str, period: Period) -> Result
                 artist,
                 cover,
             }
-        })
+        });
     }
 
     let albums = join_all(futures).await;

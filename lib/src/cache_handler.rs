@@ -60,7 +60,7 @@ pub async fn cleanup_service() -> ! {
         for task in tasks {
             if let Err(e) = task.await {
                 println!("{e}");
-            };
+            }
         }
     }
 }

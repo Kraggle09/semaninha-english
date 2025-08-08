@@ -100,7 +100,7 @@ impl IntoResponse for MyError {
     fn into_response(self) -> axum::response::Response {
         let mut error_debug = format!("{:#?}", self.0);
         if let Ok(api_key) = std::env::var("LASTFM_API_KEY") {
-            error_debug = error_debug.replace(&api_key, "xxx")
+            error_debug = error_debug.replace(&api_key, "xxx");
         }
         let exception = ExceptionTemplate {
             code: StatusCode::INTERNAL_SERVER_ERROR.as_u16(),

@@ -38,15 +38,15 @@ pub async fn cached_generate_image(
         Ok(false) => {
             println!("{hash}: gerando imagem...");
             let size = size as u32;
-            generate_image(size, names, albums, &hash_path, &hash).await?;
+            generate_image(size, names, albums, &hash_path, &hash)?;
             println!("{hash}: gerado!");
         }
         Err(e) => return Err(e.into()),
-    };
+    }
     Ok(hash_path)
 }
 
-pub async fn generate_image(
+pub fn generate_image(
     size: u32,
     names: bool,
     albums: &[CommonAlbum],

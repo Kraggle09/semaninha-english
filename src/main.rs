@@ -23,17 +23,16 @@ async fn main() -> Result<()> {
     assert!(std::env::var("LISTENBRAINZ_API_KEY").is_ok());
 
     if !fs::try_exists("collages").await? {
-        fs::create_dir("collages").await?
-    };
+        fs::create_dir("collages").await?;
+    }
 
     CLIENT.get_or_init(Client::new);
 
-    if let Err(_) = std::env::var("NO_CLEANUP") {
+    if std::env::var("NO_CLEANUP").is_err() {
         tokio::task::spawn(semaninhalib::cache_handler::cleanup_service());
     } else {
         println!("limpeza de arquivos desabilitada!");
     }
-
 
     let address = match std::env::var("PORT") {
         Ok(port) => format!("0.0.0.0:{port}"),

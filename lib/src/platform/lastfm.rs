@@ -41,14 +41,13 @@ pub async fn get(client: Client, size: u8, user: &str, period: Period) -> Result
 
         let client = client.clone();
         futures.push(async move {
-            let cover = match get_cover(client, &cover_url).await {
-                Ok(bytes) => AlbumCover::ImageBytes(bytes),
-                Err(_) => {
-                    let mut hasher = DefaultHasher::new();
-                    hasher.write(name.as_bytes());
-                    hasher.write(artist.as_bytes());
-                    AlbumCover::Hash(hasher.finish())
-                }
+            let cover = if let Ok(bytes) = get_cover(client, &cover_url).await {
+                AlbumCover::ImageBytes(bytes)
+            } else {
+                let mut hasher = DefaultHasher::new();
+                hasher.write(name.as_bytes());
+                hasher.write(artist.as_bytes());
+                AlbumCover::Hash(hasher.finish())
             };
             CommonAlbum {
                 name,
