@@ -60,6 +60,12 @@ async fn index() -> Result<axum::response::Response, Error> {
 
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
+    #[error("não há álbuns para exibir. tente ouvir algumas músicas!")]
+    NoContent,
+    #[error("plataforma inválida!")]
+    InvalidPlatform,
+    #[error("período inválido!")]
+    InvalidPeriod,
     #[error(transparent)]
     TemplateError(#[from] askama::Error),
     #[error(transparent)]
@@ -68,17 +74,24 @@ pub enum Error {
 // convert errors easily :p
 impl IntoResponse for Error {
     fn into_response(self) -> axum::response::Response {
+        let code = match self {
+            Error::NoContent => StatusCode::NO_CONTENT,
+            Error::InvalidPlatform | Error::InvalidPeriod => StatusCode::BAD_REQUEST,
+            Error::TemplateError(_) | Error::LibError(_) => StatusCode::INTERNAL_SERVER_ERROR,
+        };
+
         let mut error_debug = format!("{self:#?}");
         if let Ok(api_key) = std::env::var("LASTFM_API_KEY") {
             error_debug = error_debug.replace(&api_key, "xxx");
         }
+
         let exception = ExceptionTemplate {
-            code: StatusCode::INTERNAL_SERVER_ERROR.as_u16(),
+            code,
             description: "erro interno do servidor.",
             debug: Some(&error_debug),
         };
         (
-            StatusCode::INTERNAL_SERVER_ERROR,
+            code,
             Html::from(exception.render().unwrap_or_else(|e| e.to_string())),
         )
             .into_response()

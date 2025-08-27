@@ -1,8 +1,8 @@
-use crate::templating::{CollageTemplate, ExceptionTemplate};
+use crate::templating::CollageTemplate;
 use crate::{CLIENT, Error};
 use anyhow::Result;
 use askama::Template;
-use axum::{extract::Query, http::StatusCode, response::Html, response::IntoResponse};
+use axum::{extract::Query, response::Html, response::IntoResponse};
 use reqwest::Client;
 use semaninhalib::platform::Period;
 use semaninhalib::platform::Platform;
@@ -14,16 +14,7 @@ pub async fn collage(Query(params): Query<Input>) -> Result<impl IntoResponse, E
     let platform = match params.platform.as_str() {
         "lastfm" => Platform::LastFM,
         "listenbrainz" => Platform::ListenBrainz,
-        _ => {
-            return Ok((
-                StatusCode::BAD_REQUEST,
-                Html::from(
-                    ExceptionTemplate::from((StatusCode::BAD_REQUEST, "plataforma inválida!"))
-                        .render()?,
-                ),
-            )
-                .into_response());
-        }
+        _ => return Err(Error::InvalidPlatform),
     };
 
     let period = match params.period.as_str() {
@@ -33,16 +24,7 @@ pub async fn collage(Query(params): Query<Input>) -> Result<impl IntoResponse, E
         "6meses" => Period::SixMonth,
         "ano" => Period::Year,
         "sempre" => Period::AllTime,
-        _ => {
-            return Ok((
-                StatusCode::BAD_REQUEST,
-                Html::from(
-                    ExceptionTemplate::from((StatusCode::BAD_REQUEST, "período inválido!"))
-                        .render()?,
-                ),
-            )
-                .into_response());
-        }
+        _ => return Err(Error::InvalidPlatform),
     };
 
     let (albums, alt_text) = semaninhalib::platform::get_albums(
@@ -55,17 +37,7 @@ pub async fn collage(Query(params): Query<Input>) -> Result<impl IntoResponse, E
     .await?;
 
     if albums.is_empty() {
-        return Ok((
-            StatusCode::NO_CONTENT,
-            Html::from(
-                ExceptionTemplate::from((
-                    StatusCode::NO_CONTENT,
-                    "não há álbuns para exibir. tente ouvir algumas músicas!",
-                ))
-                .render()?,
-            ),
-        )
-            .into_response());
+        return Err(Error::NoContent);
     }
 
     let image_path =
