@@ -86,7 +86,7 @@ impl IntoResponse for Error {
         }
 
         let exception = ExceptionTemplate {
-            code,
+            code: code.as_u16(),
             description: "erro interno do servidor.",
             debug: Some(&error_debug),
         };

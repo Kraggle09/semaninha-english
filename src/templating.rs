@@ -16,7 +16,7 @@ pub struct CollageTemplate<'a> {
 #[derive(Template)]
 #[template(path = "exception.html")]
 pub struct ExceptionTemplate<'a> {
-    pub code: StatusCode,
+    pub code: u16,
     pub description: &'a str,
     pub debug: Option<&'a str>,
 }
@@ -24,7 +24,7 @@ pub struct ExceptionTemplate<'a> {
 impl From<(StatusCode, &'static str)> for ExceptionTemplate<'_> {
     fn from(value: (StatusCode, &'static str)) -> Self {
         ExceptionTemplate {
-            code: value.0,
+            code: value.0.as_u16(),
             description: value.1,
             debug: None,
         }
