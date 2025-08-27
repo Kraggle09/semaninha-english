@@ -1,13 +1,18 @@
 use std::hash::{DefaultHasher, Hasher};
 
-use anyhow::Result;
 use futures::future::join_all;
 use reqwest::Client;
 use serde::Deserialize;
 
 use super::{AlbumCover, CommonAlbum, Period, get_cover};
+use crate::Error;
 
-pub async fn get(client: Client, size: u8, user: &str, period: Period) -> Result<Vec<CommonAlbum>> {
+pub async fn get(
+    client: Client,
+    size: u8,
+    user: &str,
+    period: Period,
+) -> Result<Vec<CommonAlbum>, Error> {
     let period = match period {
         Period::Week => "7day",
         Period::Month => "1month",

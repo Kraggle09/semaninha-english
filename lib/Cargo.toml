@@ -3,6 +3,14 @@ name = "semaninhalib"
 version = "0.1.0"
 edition = "2024"
 
+license-file = "../license"
+description = "generate collages for your music history. supports last.fm and listenbrainz."
+repository = "https://git.envs.net/piuvas/semaninha"
+readme = "./readme.md"
+
+[lib]
+path = "src/lib.rs"
+
 [dependencies]
 reqwest.workspace = true
 tokio.workspace = true
@@ -13,4 +21,4 @@ imageproc.workspace = true
 sha2.workspace = true
 hex.workspace = true
 ab_glyph.workspace = true
-anyhow.workspace = true
+thiserror.workspace = true

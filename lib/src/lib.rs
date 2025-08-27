@@ -1,16 +1,16 @@
 pub mod cache_handler;
 pub mod platform;
 
+use std::env::VarError;
 use std::fs::FileTimes;
-use std::io::Cursor;
+use std::io::{self, Cursor};
 use std::path::PathBuf;
 use std::time::SystemTime;
 
-use ab_glyph::{FontRef, PxScale};
-use anyhow::Result;
+use ab_glyph::{FontRef, InvalidFont, PxScale};
 use image::codecs::png::PngEncoder;
 use image::imageops::FilterType;
-use image::{DynamicImage, GenericImage, ImageReader, RgbImage, Rgba};
+use image::{DynamicImage, GenericImage, ImageError, ImageReader, RgbImage, Rgba};
 use imageproc::drawing::draw_text_mut;
 use platform::{AlbumCover, CommonAlbum};
 
@@ -22,7 +22,7 @@ pub async fn cached_generate_image(
     size: u8,
     names: bool,
     albums: &[CommonAlbum],
-) -> Result<String> {
+) -> Result<String, Error> {
     let hash = cache_handler::gen_hash(albums, names, size);
     let hash_path = format!("collages/{hash}.png");
     match fs::try_exists(&hash_path).await {
@@ -52,7 +52,7 @@ pub fn generate_image(
     albums: &[CommonAlbum],
     location: &str,
     hash: &str,
-) -> Result<PathBuf> {
+) -> Result<PathBuf, Error> {
     let mut full_image = RgbImage::new(size * 300, size * 300);
 
     println!("{hash}: todas as capas baixadas.");
@@ -126,7 +126,7 @@ pub fn generate_image(
 
 const PLACEHOLDER: &[u8] = include_bytes!("../res/placeholder.png");
 
-pub fn gen_placeholder(hash: &u64) -> Result<DynamicImage> {
+pub fn gen_placeholder(hash: &u64) -> Result<DynamicImage, Error> {
     let hash = *hash;
     // (hash / MAX) * 360, but dividing first to fit a u64.
     let a = u64::MAX / 360;
@@ -136,4 +136,18 @@ pub fn gen_placeholder(hash: &u64) -> Result<DynamicImage> {
         .with_guessed_format()?
         .decode()?;
     Ok(image.huerotate(hueshift as i32))
+}
+
+#[derive(Debug, thiserror::Error)]
+pub enum Error {
+    #[error(transparent)]
+    MissingVar(#[from] VarError),
+    #[error(transparent)]
+    ReqwestError(#[from] reqwest::Error),
+    #[error(transparent)]
+    IoError(#[from] io::Error),
+    #[error(transparent)]
+    ImageError(#[from] ImageError),
+    #[error(transparent)]
+    InvalidFont(#[from] InvalidFont),
 }

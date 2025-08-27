@@ -1,9 +1,10 @@
 mod lastfm;
 mod listenbrainz;
 
-use anyhow::Result;
 use image::EncodableLayout;
 use reqwest::Client;
+
+use crate::Error;
 
 pub async fn get_albums(
     client: Client,
@@ -11,7 +12,7 @@ pub async fn get_albums(
     user: &str,
     period: Period,
     platform: Platform,
-) -> Result<(Vec<CommonAlbum>, Vec<(String, String)>)> {
+) -> Result<(Vec<CommonAlbum>, Vec<(String, String)>), Error> {
     let albums: Vec<CommonAlbum> = match platform {
         Platform::LastFM => lastfm::get(client, size, user, period).await?,
         Platform::ListenBrainz => listenbrainz::get(client, size, user, period).await?,
@@ -24,7 +25,7 @@ pub async fn get_albums(
     Ok((albums, alt_text))
 }
 
-pub async fn get_cover(client: Client, url: &str) -> Result<Vec<u8>, reqwest::Error> {
+pub async fn get_cover(client: Client, url: &str) -> Result<Vec<u8>, Error> {
     let request = client.get(url).send().await?.error_for_status()?;
     let bytes = request.bytes().await?.as_bytes().to_vec();
     Ok(bytes)

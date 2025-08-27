@@ -1,4 +1,7 @@
-# instruções de uso 🎶 [![Build Status](https://drone.envs.net/api/badges/piuvas/semaninha/status.svg)](https://drone.envs.net/piuvas/semaninha)
+# semaninha. 🎶
+[![Build Status](https://drone.envs.net/api/badges/piuvas/semaninha/status.svg)](https://drone.envs.net/piuvas/semaninha)
+
+# instruções de uso
 
 pré-requisitos:
 

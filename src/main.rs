@@ -7,12 +7,13 @@ use anyhow::Result;
 use askama::Template;
 use axum::response::{Html, IntoResponse};
 use axum::{Router, routing::get};
-use collage::MyError;
 use dotenv::dotenv;
 use reqwest::{Client, StatusCode};
 use tokio::fs;
 use tokio::net::TcpListener;
 use tower_http::services::fs::ServeDir;
+
+use crate::templating::ExceptionTemplate;
 
 pub static CLIENT: OnceLock<Client> = OnceLock::new();
 
@@ -49,10 +50,37 @@ async fn main() -> Result<()> {
     Ok(())
 }
 
-async fn index() -> Result<axum::response::Response, MyError> {
+async fn index() -> Result<axum::response::Response, Error> {
     Ok((
         StatusCode::OK,
         Html::from(templating::IndexTemplate {}.render()?),
     )
         .into_response())
+}
+
+#[derive(Debug, thiserror::Error)]
+pub enum Error {
+    #[error(transparent)]
+    TemplateError(#[from] askama::Error),
+    #[error(transparent)]
+    LibError(#[from] semaninhalib::Error),
+}
+// convert errors easily :p
+impl IntoResponse for Error {
+    fn into_response(self) -> axum::response::Response {
+        let mut error_debug = format!("{self:#?}");
+        if let Ok(api_key) = std::env::var("LASTFM_API_KEY") {
+            error_debug = error_debug.replace(&api_key, "xxx");
+        }
+        let exception = ExceptionTemplate {
+            code: StatusCode::INTERNAL_SERVER_ERROR.as_u16(),
+            description: "erro interno do servidor.",
+            debug: Some(&error_debug),
+        };
+        (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Html::from(exception.render().unwrap_or_else(|e| e.to_string())),
+        )
+            .into_response()
+    }
 }

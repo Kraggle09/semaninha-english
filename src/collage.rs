@@ -1,6 +1,5 @@
-use crate::CLIENT;
 use crate::templating::{CollageTemplate, ExceptionTemplate};
-use anyhow::Error;
+use crate::{CLIENT, Error};
 use anyhow::Result;
 use askama::Template;
 use axum::{extract::Query, http::StatusCode, response::Html, response::IntoResponse};
@@ -9,7 +8,7 @@ use semaninhalib::platform::Period;
 use semaninhalib::platform::Platform;
 use serde::Deserialize;
 
-pub async fn collage(Query(params): Query<Input>) -> Result<axum::response::Response, MyError> {
+pub async fn collage(Query(params): Query<Input>) -> Result<impl IntoResponse, Error> {
     let client = CLIENT.get_or_init(Client::new);
 
     let platform = match params.platform.as_str() {
@@ -92,33 +91,4 @@ pub struct Input {
     period: String,
     names: Option<String>,
     platform: String,
-}
-
-// convert errors easily :p
-pub struct MyError(Error);
-impl IntoResponse for MyError {
-    fn into_response(self) -> axum::response::Response {
-        let mut error_debug = format!("{:#?}", self.0);
-        if let Ok(api_key) = std::env::var("LASTFM_API_KEY") {
-            error_debug = error_debug.replace(&api_key, "xxx");
-        }
-        let exception = ExceptionTemplate {
-            code: StatusCode::INTERNAL_SERVER_ERROR.as_u16(),
-            description: "erro interno do servidor.",
-            debug: Some(&error_debug),
-        };
-        (
-            StatusCode::INTERNAL_SERVER_ERROR,
-            Html::from(exception.render().unwrap_or_else(|e| e.to_string())),
-        )
-            .into_response()
-    }
-}
-impl<E> From<E> for MyError
-where
-    E: Into<Error>,
-{
-    fn from(err: E) -> Self {
-        Self(err.into())
-    }
 }
