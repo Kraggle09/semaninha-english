@@ -2,7 +2,8 @@
 
 {% block content %}
 <main>
-    <h1>{{ code }}.</h1>
+    {% let code_u16 = code.as_u16() %}
+    <h1>{{ code_u16 }}.</h1>
     <p>{{ description }}</p>
     {% if let Some(debug) = debug %}
         <hr />

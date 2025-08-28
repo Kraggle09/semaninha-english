@@ -74,24 +74,29 @@ pub enum Error {
 // convert errors easily :p
 impl IntoResponse for Error {
     fn into_response(self) -> axum::response::Response {
-        let code = match self {
-            Error::NoContent => StatusCode::NO_CONTENT,
-            Error::InvalidPlatform | Error::InvalidPeriod => StatusCode::BAD_REQUEST,
-            Error::TemplateError(_) | Error::LibError(_) => StatusCode::INTERNAL_SERVER_ERROR,
-        };
-
         let mut error_debug = format!("{self:#?}");
         if let Ok(api_key) = std::env::var("LASTFM_API_KEY") {
             error_debug = error_debug.replace(&api_key, "xxx");
         }
-
-        let exception = ExceptionTemplate {
-            code: code.as_u16(),
-            description: "erro interno do servidor.",
-            debug: Some(&error_debug),
+        let exception = match self {
+            Error::NoContent => ExceptionTemplate {
+                code: StatusCode::NO_CONTENT,
+                description: &self.to_string(),
+                debug: None,
+            },
+            Error::InvalidPlatform | Error::InvalidPeriod => ExceptionTemplate {
+                code: StatusCode::BAD_REQUEST,
+                description: &self.to_string(),
+                debug: None,
+            },
+            Error::TemplateError(_) | Error::LibError(_) => ExceptionTemplate {
+                code: StatusCode::INTERNAL_SERVER_ERROR,
+                description: "erro interno do servidor.",
+                debug: Some(&error_debug),
+            },
         };
         (
-            code,
+            exception.code,
             Html::from(exception.render().unwrap_or_else(|e| e.to_string())),
         )
             .into_response()
