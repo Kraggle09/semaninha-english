@@ -1,7 +1,7 @@
 use std::hash::{DefaultHasher, Hasher};
 
 use futures::future::join_all;
-use reqwest::Client;
+use reqwest::{Client, StatusCode};
 use serde::Deserialize;
 
 use super::{AlbumCover, CommonAlbum, Period, get_cover};
@@ -30,9 +30,11 @@ pub async fn get(
         .header("Authorization", format!("Token {api_key}"))
         .query(&[("range", range), ("count", &track_ammount.to_string())]);
 
-    let response = request.send().await?.error_for_status()?;
-    if response.status() == 204 {
-        return Ok(Vec::new());
+    let response = request.send().await?;
+    match response.status() {
+        StatusCode::NO_CONTENT => return Err(Error::NoAlbums),
+        StatusCode::NOT_FOUND => return Err(Error::UserNotFound),
+        _ => {}
     }
     let parsed_response: Response = response.json().await?;
 

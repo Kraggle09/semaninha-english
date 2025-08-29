@@ -1,7 +1,7 @@
 use std::hash::{DefaultHasher, Hasher};
 
 use futures::future::join_all;
-use reqwest::Client;
+use reqwest::{Client, StatusCode};
 use serde::Deserialize;
 
 use super::{AlbumCover, CommonAlbum, Period, get_cover};
@@ -32,9 +32,11 @@ pub async fn get(
         ("format", "json"),
     ]);
 
-    let response = request.send().await?.error_for_status()?;
+    let response = request.send().await?;
+    if response.status() == StatusCode::NOT_FOUND {
+        return Err(Error::UserNotFound);
+    }
     let parsed_response: Response = response.json().await?;
-
     let mut futures = Vec::new();
     for album in parsed_response.topalbums.album {
         let name = album.name;

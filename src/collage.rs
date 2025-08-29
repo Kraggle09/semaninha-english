@@ -27,14 +27,22 @@ pub async fn collage(Query(params): Query<Input>) -> Result<impl IntoResponse, E
         _ => return Err(Error::InvalidPlatform),
     };
 
-    let (albums, alt_text) = semaninhalib::platform::get_albums(
+    let (albums, alt_text) = match semaninhalib::platform::get_albums(
         client.clone(),
         params.size,
         &params.user,
         period,
         platform,
     )
-    .await?;
+    .await
+    {
+        Ok(value) => value,
+        Err(e) => match e {
+            semaninhalib::Error::NoAlbums => return Err(Error::NoContent),
+            semaninhalib::Error::UserNotFound => return Err(Error::UserNotFound),
+            _ => return Err(e.into()),
+        },
+    };
 
     if albums.is_empty() {
         return Err(Error::NoContent);

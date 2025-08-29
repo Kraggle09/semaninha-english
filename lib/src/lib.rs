@@ -140,6 +140,10 @@ pub fn gen_placeholder(hash: &u64) -> Result<DynamicImage, Error> {
 
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
+    #[error("no albums on user profile!")]
+    NoAlbums,
+    #[error("user not found!")]
+    UserNotFound,
     #[error(transparent)]
     MissingVar(#[from] VarError),
     #[error(transparent)]

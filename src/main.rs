@@ -62,6 +62,8 @@ async fn index() -> Result<axum::response::Response, Error> {
 pub enum Error {
     #[error("não há álbuns para exibir. tente ouvir algumas músicas!")]
     NoContent,
+    #[error("o usuário não foi encontrado!")]
+    UserNotFound,
     #[error("plataforma inválida!")]
     InvalidPlatform,
     #[error("período inválido!")]
@@ -81,6 +83,11 @@ impl IntoResponse for Error {
         let exception = match self {
             Error::NoContent => ExceptionTemplate {
                 code: StatusCode::NO_CONTENT,
+                description: &self.to_string(),
+                debug: None,
+            },
+            Error::UserNotFound => ExceptionTemplate {
+                code: StatusCode::NOT_FOUND,
                 description: &self.to_string(),
                 debug: None,
             },
