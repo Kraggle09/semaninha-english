@@ -24,7 +24,7 @@ pub async fn collage(Query(params): Query<Input>) -> Result<impl IntoResponse, E
         "6meses" => Period::SixMonth,
         "ano" => Period::Year,
         "sempre" => Period::AllTime,
-        _ => return Err(Error::InvalidPlatform),
+        _ => return Err(Error::InvalidPeriod),
     };
 
     let (albums, alt_text) = match semaninhalib::platform::get_albums(
