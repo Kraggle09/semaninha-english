@@ -31,7 +31,7 @@ pub fn gen_hash(albums: &[CommonAlbum], text: bool, size: u8) -> String {
     let hash = hasher.finalize();
     let hex_hash = hex::encode(hash);
     println!(
-        "{}: hashing took {}ms",
+        "{}: hashing demorou {}ms",
         hex_hash,
         instant.elapsed().as_millis()
     );
