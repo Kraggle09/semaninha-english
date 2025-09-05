@@ -57,17 +57,20 @@ pub fn generate_image(
 
     println!("{hash}: todas as capas baixadas.");
     for (i, album) in albums.iter().enumerate() {
-        let mut image = match &album.cover {
-            AlbumCover::ImageBytes(bytes) => ImageReader::new(Cursor::new(bytes))
-                .with_guessed_format()?
-                .decode()?,
-            AlbumCover::Hash(hash) => gen_placeholder(hash)?,
+        let (mut image, is_placeholder) = match &album.cover {
+            AlbumCover::ImageBytes(bytes) => (
+                ImageReader::new(Cursor::new(bytes))
+                    .with_guessed_format()?
+                    .decode()?,
+                false,
+            ),
+            AlbumCover::Hash(hash) => (gen_placeholder(hash)?, true),
         };
 
         if image.width() != 300 || image.height() != 300 {
             image = image.resize_to_fill(300, 300, FilterType::Lanczos3);
         }
-        if names {
+        if names || is_placeholder {
             let font = &FontRef::try_from_slice(FONT)?;
             draw_text_mut(
                 &mut image,
