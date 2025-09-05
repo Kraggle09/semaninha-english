@@ -9,7 +9,7 @@ na ordem das linhas, estão ordenadas as seguintes capas:
 {% for (name, artist) in alt_text %}
 
 {{ name }}
-{{ artist }}{% endfor %}"/>
+por {{ artist }}{% endfor %}"/>
         </figure>
         <figcaption>
             <h2 style="user-select: none;"><i>descrição de imagem:</i></h2>
@@ -19,7 +19,7 @@ na ordem das linhas, estão ordenadas as seguintes capas:
                 na ordem das linhas, estão ordenadas as seguintes capas:
             </p>
             {% for (name, artist) in alt_text %}
-            <p>{{ name }}<br />{{ artist }}</p>
+            <p>{{ name }}<br />por {{ artist }}</p>
             {% endfor %}
         </figcaption>
     </div>
