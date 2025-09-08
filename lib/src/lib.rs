@@ -11,12 +11,14 @@ use ab_glyph::{FontRef, InvalidFont, PxScale};
 use image::codecs::png::PngEncoder;
 use image::imageops::FilterType;
 use image::{DynamicImage, GenericImage, ImageError, ImageReader, RgbImage, Rgba};
-use imageproc::drawing::draw_text_mut;
+use imageproc::drawing::{draw_text_mut, text_size};
 use platform::{AlbumCover, CommonAlbum};
 
 use tokio::fs;
 
-const FONT: &[u8] = include_bytes!("../res/atkinson-hyperlegible.ttf");
+const ARTIST_FONT: &[u8] = include_bytes!("../res/MonaSans-ExtraBold.otf");
+const ALBUM_FONT: &[u8] = include_bytes!("../res/MonaSans-Italic.otf");
+
 
 pub async fn cached_generate_image(
     size: u8,
@@ -71,41 +73,51 @@ pub fn generate_image(
             image = image.resize_to_fill(300, 300, FilterType::Lanczos3);
         }
         if names || is_placeholder {
-            let font = &FontRef::try_from_slice(FONT)?;
+            let background_color = Rgba::from([0, 0, 0, 255]);
+            let foreground_color = Rgba::from([255, 255 ,255 , 15]);
+            let artist_font = &FontRef::try_from_slice(ARTIST_FONT)?;
+            let artist_font_size = 32.0;
             draw_text_mut(
                 &mut image,
-                Rgba::from([0, 0, 0, 255]),
+                background_color,
                 6,
                 6,
-                PxScale::from(24.0),
-                font,
+                PxScale::from(artist_font_size),
+                artist_font,
                 &album.artist,
             );
             draw_text_mut(
                 &mut image,
-                Rgba::from([255, 255, 255, 255]),
-                5,
-                5,
-                PxScale::from(24.0),
-                font,
+                foreground_color,
+                4,
+                4,
+                PxScale::from(artist_font_size),
+                artist_font,
                 &album.artist,
             );
+            let album_font = &FontRef::try_from_slice(ALBUM_FONT)?;
+            let mut album_font_size = 24.0;
+            // garantir que o nome do álbum cabe na imagem.
+            // o cálculo (300 - 12) diz respeito aos 12px de padding.
+            while text_size(PxScale::from(album_font_size), album_font, &album.name).0 > (300 - 12) {
+                album_font_size -= 1.0;
+            }
             draw_text_mut(
                 &mut image,
-                Rgba::from([0, 0, 0, 255]),
+                background_color,
                 6,
-                30,
-                PxScale::from(16.0),
-                font,
+                32,
+                PxScale::from(album_font_size),
+                album_font,
                 &album.name,
             );
             draw_text_mut(
                 &mut image,
-                Rgba::from([255, 255, 255, 255]),
-                5,
-                29,
-                PxScale::from(16.0),
-                font,
+                foreground_color,
+                4,
+                30,
+                PxScale::from(album_font_size),
+                album_font,
                 &album.name,
             );
         }

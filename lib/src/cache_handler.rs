@@ -1,5 +1,5 @@
 use crate::{
-    FONT, PLACEHOLDER,
+    ARTIST_FONT, ALBUM_FONT, PLACEHOLDER,
     platform::{AlbumCover, CommonAlbum},
 };
 
@@ -22,8 +22,9 @@ pub fn gen_hash(albums: &[CommonAlbum], text: bool, size: u8) -> String {
             AlbumCover::Hash(hash) => hasher.update(hash.to_ne_bytes()),
         }
         if text {
-            hasher.update(FONT);
+            hasher.update(ALBUM_FONT);
             hasher.update(&album.name);
+            hasher.update(ARTIST_FONT);
             hasher.update(&album.artist);
         }
     }
