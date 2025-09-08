@@ -1,6 +1,7 @@
 mod collage;
 mod templating;
 
+use std::net::SocketAddr;
 use std::sync::OnceLock;
 
 use anyhow::Result;
@@ -35,10 +36,8 @@ async fn main() -> Result<()> {
         println!("limpeza de arquivos desabilitada!");
     }
 
-    let address = match std::env::var("PORT") {
-        Ok(port) => format!("0.0.0.0:{port}"),
-        Err(_) => String::from("0.0.0.0:1337"),
-    };
+    let port = std::env::var("PORT").unwrap_or("1337".to_string()).parse::<u16>()?;
+    let address = SocketAddr::from(([127, 0, 0, 1], port));
 
     let app = Router::new()
         .fallback_service(ServeDir::new("static"))
