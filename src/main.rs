@@ -37,7 +37,7 @@ async fn main() -> Result<()> {
     }
 
     let port = std::env::var("PORT").unwrap_or("1337".to_string()).parse::<u16>()?;
-    let address = SocketAddr::from(([127, 0, 0, 1], port));
+    let address = SocketAddr::from(([0, 0, 0, 0], port));
 
     let app = Router::new()
         .fallback_service(ServeDir::new("static"))
