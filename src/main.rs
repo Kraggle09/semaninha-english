@@ -80,12 +80,7 @@ impl IntoResponse for Error {
             error_debug = error_debug.replace(&api_key, "xxx");
         }
         let exception = match self {
-            Error::NoContent => ExceptionTemplate {
-                code: StatusCode::NO_CONTENT,
-                description: &self.to_string(),
-                debug: None,
-            },
-            Error::UserNotFound => ExceptionTemplate {
+            Error::UserNotFound | Error::NoContent => ExceptionTemplate {
                 code: StatusCode::NOT_FOUND,
                 description: &self.to_string(),
                 debug: None,
