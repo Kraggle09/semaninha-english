@@ -14,6 +14,9 @@ pub async fn get(
     period: Period,
 ) -> Result<Vec<CommonAlbum>, Error> {
     let range = match period {
+        // diferente do last.fm, que conta 7 dias desde o request, o listenbrainz tem dois intervalos, 'this_week' e 'week'.
+        // o primeiro conta desde a segunda-feira dessa semana e o segundo desde a segunda-feira da semana anterior.
+        // o mesmo ocorre com 'this_month' e demais.
         Period::Week => "this_week",
         Period::Month => "this_month",
         Period::ThreeMonth => "quarter",
