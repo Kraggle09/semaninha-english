@@ -19,7 +19,6 @@ use tokio::fs;
 const ARTIST_FONT: &[u8] = include_bytes!("../res/MonaSans-ExtraBold.otf");
 const ALBUM_FONT: &[u8] = include_bytes!("../res/MonaSans-Italic.otf");
 
-
 pub async fn cached_generate_image(
     size: u8,
     names: bool,
@@ -74,7 +73,7 @@ pub fn generate_image(
         }
         if names || is_placeholder {
             let background_color = Rgba::from([0, 0, 0, 255]);
-            let foreground_color = Rgba::from([255, 255 ,255 , 15]);
+            let foreground_color = Rgba::from([255, 255, 255, 15]);
             let artist_font = &FontRef::try_from_slice(ARTIST_FONT)?;
             let artist_font_size = 32.0;
             draw_text_mut(
@@ -99,7 +98,8 @@ pub fn generate_image(
             let mut album_font_size = 24.0;
             // garantir que o nome do álbum cabe na imagem.
             // o cálculo (300 - 12) diz respeito aos 12px de padding.
-            while text_size(PxScale::from(album_font_size), album_font, &album.name).0 > (300 - 12) {
+            while text_size(PxScale::from(album_font_size), album_font, &album.name).0 > (300 - 12)
+            {
                 album_font_size -= 1.0;
             }
             draw_text_mut(

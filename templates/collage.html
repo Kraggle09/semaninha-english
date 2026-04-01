@@ -1,26 +1,25 @@
 {% extends "base.html" %}
-
-{% block content %}
-    <h1>sua semaninha.</h1>
+{% block content -%}
+<h1>sua semaninha.</h1>
     <div class="collage">
         <figure>
             <img src="{{ image_path }}" alt="colagem de capas de álbuns em uma grade quadrada com {{ size }} linhas e colunas.
-na ordem das linhas, estão ordenadas as seguintes capas:
-{% for (name, artist) in alt_text %}
-
-{{ name }}
-por {{ artist }}{% endfor %}"/>
+                na ordem das linhas, estão ordenadas as seguintes capas:
+                {% for (name, artist) in alt_text %}    
+                {{ name }}
+                por {{ artist }}{% endfor %}" />
         </figure>
         <figcaption>
-            <h2 style="user-select: none;"><i>descrição de imagem:</i></h2>
+            <h2 style="user-select: none"><i>descrição de imagem:</i></h2>
             <p>
-                colagem de capas de álbuns em uma grade quadrada com {{ size }} linhas e colunas.
+                colagem de capas de álbuns em uma grade quadrada com {{ size }}
+                linhas e colunas.
                 <br />
                 na ordem das linhas, estão ordenadas as seguintes capas:
             </p>
-            {% for (name, artist) in alt_text %}
+            {%- for (name, artist) in alt_text %}
             <p>{{ name }}<br />por {{ artist }}</p>
-            {% endfor %}
+            {%- endfor %}
         </figcaption>
     </div>
-{% endblock %}
+{%- endblock %}

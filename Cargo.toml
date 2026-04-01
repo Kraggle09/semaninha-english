@@ -17,6 +17,9 @@ anyhow.workspace = true
 askama.workspace = true
 thiserror.workspace = true
 
+[build-dependencies]
+lightningcss = { version = "1.0.0-alpha.71", features = ["browserslist"] }
+
 [workspace]
 members = ["lib"]
 

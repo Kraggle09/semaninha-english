@@ -6,20 +6,21 @@
     font-weight: 200 900;
     font-stretch: 75% 125%;
 }
+
 :root {
-    /* Rosé Pine Dawn */
+    /* Rosé Pine Dawn (subtle, text and iris adapted for a11y) */
     --rp-base: #faf4ed;
     --rp-surface: #fffaf3;
     --rp-overlay: #f2e9e1;
     --rp-muted: #9893a5;
-    --rp-subtle: #74708f; /* adapted */
-    --rp-text: #464261; /* adapted */
+    --rp-subtle: #74708f;
+    --rp-text: #464261;
     --rp-love: #b4637a;
     --rp-gold: #ea9d34;
     --rp-rose: #d7827e;
     --rp-pine: #286983;
     --rp-foam: #56949f;
-    --rp-iris: #907aa9; /* adapted */
+    --rp-iris: #907aa9;
     --rp-highlight-low: #f4ede8;
     --rp-highlight-med: #dfdad9;
     --rp-highlight-high: #cecacd;
@@ -53,16 +54,19 @@ body {
     background-color: var(--rp-base);
     font-size: 18px;
 }
+
 main {
     width: 500px;
     max-width: 90%;
     margin: auto;
 }
+
 div.collage {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
 }
+
 figure {
     flex: 0 1 500px;
 
@@ -71,6 +75,7 @@ figure {
 
     margin: auto;
 }
+
 figcaption {
     flex: 0 1 500px;
 
@@ -89,19 +94,23 @@ figcaption {
 
     margin: auto;
 }
+
 h1,
 h2 {
     font-stretch: 125%;
     color: var(--rp-iris);
     text-shadow: var(--rp-iris) 0 0 3em;
 }
+
 a {
     color: var(--rp-iris);
     text-decoration: underline dashed;
 }
+
 div.flex {
     display: flex;
 }
+
 label {
     padding: 1px;
     margin: 0.5em;
@@ -132,25 +141,31 @@ select {
     font-family: "Mona Sans", sans-serif;
     text-align: center;
 }
+
 input[type="submit"] {
     border-radius: 0.5em;
     padding: 1em;
     filter: drop-shadow(0 0 8em var(--rp-iris));
 }
+
 .block {
     display: inline-block;
 }
+
 @keyframes logo {
     0% {
         transform: translateY(0.5em);
     }
+
     100% {
         transform: translateY(0);
     }
 }
+
 img {
     width: 100%;
     border-radius: 0.5em;
+
     &.logo {
         image-rendering: pixelated;
         height: 10em;
@@ -169,10 +184,12 @@ img {
 footer {
     padding-top: 1em;
     color: var(--rp-muted);
+
     a {
         color: var(--rp-muted);
     }
 }
+
 pre {
     text-align: left;
     overflow-x: scroll;
@@ -182,6 +199,7 @@ pre {
 
     padding: 0.5em;
 }
+
 hr {
     border: none;
     border-top: 1px dashed var(--rp-iris);

@@ -1,5 +1,5 @@
 use crate::{
-    ARTIST_FONT, ALBUM_FONT, PLACEHOLDER,
+    ALBUM_FONT, ARTIST_FONT, PLACEHOLDER,
     platform::{AlbumCover, CommonAlbum},
 };
 

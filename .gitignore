@@ -1,7 +1,8 @@
-/target
+.DS_Store
 
+/target
 /lib/target/
 
 /collages
+/static/style.css
 .env
-.DS_Store

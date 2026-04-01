@@ -1,14 +1,17 @@
 {% extends "base.html" %}
-
-{% block content %}
+{% block content -%}
 <main>
-    {% let code_u16 = code.as_u16() %}
-    <h1>{{ code_u16 }}.</h1>
-    <p>{{ description }}</p>
-    {% if let Some(debug) = debug %}
+        {%- let code_u16 = code.as_u16() %}
+        <h1>{{ code_u16 }}.</h1>
+        <p>{{ description }}</p>
+        {%- if let Some(debug) = debug %}
         <hr />
-        <p>se quiser registrar um <a href="https://git.envs.net/piuvas/semaninha/issues">tíquete</a>, inclua o seguinte código de depuração:</p>
+        <p>
+            se quiser registrar um
+            <a href="https://git.envs.net/piuvas/semaninha/issues">tíquete</a>,
+            inclua o seguinte código de depuração:
+        </p>
         <pre>{{ debug }}</pre>
-    {% endif %}
-</main>
-{% endblock %}
+        {%- endif %}
+    </main>
+{%- endblock %}
