@@ -2,34 +2,34 @@
 {% block content -%}
     <main>
         <img class="logo" width="32" height="32"
-            alt="um desenho no estilo pixel-art de uma nota musical roxa que flutua lentamente para cima e para baixo."
+            alt="a pixel-art style drawing of a purple musical note that floats slowly up and down."
             src="logo.png" />
         <h1>semaninha.</h1>
         <form action="collage" method="GET">
             <div class="flex">
-                <label for="user">nome de usuário.</label>
+                <label for="user">username.</label>
                 <input type="text" id="user" name="user" required />
             </div>
             <div class="flex">
-                <label for="platform">plataforma.</label>
+                <label for="platform">platform.</label>
                 <select id="platform" name="platform">
                     <option value="lastfm">last.fm</option>
                     <option value="listenbrainz">listenbrainz</option>
                 </select>
             </div>
             <div class="flex">
-                <label for="period">período das músicas.</label>
+                <label for="period">music period.</label>
                 <select id="period" name="period">
-                    <option value="semana">semaninha</option>
-                    <option value="mês">1 mês</option>
-                    <option value="3meses">3 meses</option>
-                    <option value="6meses">6 meses</option>
-                    <option value="ano">1 ano</option>
-                    <option value="sempre">todos os tempos :o</option>
+                    <option value="semana">week</option>
+                    <option value="mês">1 month</option>
+                    <option value="3meses">3 months</option>
+                    <option value="6meses">6 months</option>
+                    <option value="ano">1 year</option>
+                    <option value="sempre">all time :o</option>
                 </select>
             </div>
             <div class="flex">
-                <label for="size">tamanho da colagem.</label>
+                <label for="size">collage size.</label>
                 <select id="size" name="size">
                     {%- for i in (2..16) %}
                         {%- if i == 3 %}
@@ -41,7 +41,7 @@
                 </select>
             </div>
             <div class="flex">
-                <label for="names">exibir nomes de álbuns e artistas.</label>
+                <label for="names">display artist and album names.</label>
                 <input type="checkbox" id="names" name="names" />
             </div>
             <input type="submit" value="fazer semaninha." required />
